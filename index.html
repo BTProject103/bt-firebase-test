@@ -7,7 +7,7 @@
 
 <style>
 body{
-background:#1c1c1c;
+background:#143d24;
 color:#fff;
 font-family:Arial;
 text-align:center;
@@ -101,6 +101,21 @@ color:#fff;
 border:2px solid #fff;
 }
 
+#backBtn{
+    margin-top:10px;
+    background:#444;
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:12px 24px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#backBtn:hover{
+    background:#222;
+}
 .selected{
 opacity:1;
 box-shadow:0 0 10px #fff;
@@ -179,10 +194,32 @@ border:none;
 }
 
 #result{
-font-size:48px;
-font-weight:bold;
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:8vw;
+    font-weight:bold;
+    z-index:9999;
+    pointer-events:none;
 }
 
+@keyframes bingoFlash{
+    0%{
+        transform:translate(-50%,-50%) scale(0.2);
+        opacity:0;
+    }
+
+    70%{
+        transform:translate(-50%,-50%) scale(1.3);
+        opacity:1;
+    }
+
+    100%{
+        transform:translate(-50%,-50%) scale(1);
+        opacity:1;
+    }
+}
 .popup{
     display:none;
 
@@ -320,6 +357,12 @@ BLIND
 
 <button class="resetBtn" id="resetBtn">RESET</button>
 
+<br><br>
+
+<button id="backBtn" onclick="history.back()">
+← BASIC TOP
+</button>
+
 <div id="modeHelpPopup" class="popup">
 
     <div class="popupContent">
@@ -424,7 +467,8 @@ let totalCalls = 0;
 let selectTimer = null;
 let viewMode = "SEMI";
 let cpuLevel = "EASY";
-
+let playerBingoCells = [];
+let cpuBingoCells = [];
 
 const lines = [
 [0,1,2,3,4],
@@ -446,6 +490,11 @@ function init(){
 p = sh(nums).map(n=>({n,m:0}));
 c = sh(nums).map(n=>({n,m:0}));
 
+console.log(
+    "PLAYER BOARD",
+    p.map((x,i)=>`${i}:${x.n}`)
+);
+
 playerTurn = true;
 gameOver = false;
 
@@ -453,14 +502,26 @@ selectedNum = null;
 lastCalledNum = null;
 totalCalls = 0;
 
+console.log(getLineInfo(c));
 
 hardVisibleIndexes =
 sh([...Array(25)].map((_,i)=>i))
-.slice(0,8);
+.slice(0,7);
 
 draw();
 
 updateButtons();
+
+console.log(
+        tacticalResult(c)
+    );
+
+testTacticalScore();
+
+console.log(
+    "TACTICAL TEST",
+    cpuTacticalMove()
+);
 
 }
 
@@ -469,7 +530,7 @@ function draw(){
 player.innerHTML = '';
 cpu.innerHTML = '';
 
-p.forEach(x=>{
+p.forEach((x,index)=>{
 
 let d = document.createElement('div');
 
@@ -486,6 +547,11 @@ d.classList.add('lightBlue');
 if(x.n===lastCalledNum){
 d.style.border='4px solid yellow';
 }
+if(playerBingoCells.includes(index)){
+    d.style.border = "4px solid #FFD700";
+    d.style.boxShadow =
+        "0 0 15px #FFD700";
+}
 
 d.textContent=x.n;
 
@@ -495,7 +561,7 @@ player.appendChild(d);
 
 });
 
-c.forEach(x=>{
+c.forEach((x,index)=>{
 
 let d=document.createElement('div');
 
@@ -510,6 +576,11 @@ if(viewMode==="OPEN"){
         d.style.border='4px solid yellow';
     }
 
+    if(cpuBingoCells.includes(index)){
+        d.style.border = "4px solid #FFD700";
+        d.style.boxShadow = "0 0 10px #FFD700";
+    }
+
     d.textContent=x.n;
 }
 
@@ -522,9 +593,13 @@ else if(viewMode==="SEMI"){
         d.style.border='4px solid yellow';
     }
 
+    if(cpuBingoCells.includes(index)){
+        d.style.border = "4px solid #FFD700";
+        d.style.boxShadow = "0 0 10px #FFD700";
+    }
+
     d.textContent = x.m ? '■' : '□';
 }
-
 else if(viewMode==="BLIND"){
 
     d.textContent='？';
@@ -539,28 +614,168 @@ cpu.appendChild(d);
 
 function bingo(board,mark){
 
-return lines.some(line=>
-line.every(i=>board[i].m==mark)
+return lines.some(line =>
+line.every(i => board[i].m==mark)
 );
 
 }
 
+function getLineInfo(board){
+
+let redLines = 0;
+let blueLines = 0;
+
+let redReach = 0;
+let blueReach = 0;
+
+let red4 = 0;
+let red3 = 0;
+let red2 = 0;
+
+let blue4 = 0;
+let blue3 = 0;
+let blue2 = 0;
+
+lines.forEach(line=>{
+
+const red =
+line.filter(i=>board[i].m===2).length;
+
+const blue =
+line.filter(i=>board[i].m===1).length;
+
+const empty =
+line.filter(i=>board[i].m===0).length;
+
+if(red===5) redLines++;
+if(blue===5) blueLines++;
+
+if(red===4 && empty===1) redReach++;
+if(blue===4 && empty===1) blueReach++;
+
+if(red===4 && empty===1) red4++;
+if(red===3 && empty===2) red3++;
+if(red===2 && empty===3) red2++;
+
+if(blue===4 && empty===1) blue4++;
+if(blue===3 && empty===2) blue3++;
+if(blue===2 && empty===3) blue2++;
+
+});
+
+return {
+
+redLines,
+blueLines,
+
+redReach,
+blueReach,
+
+red4,
+red3,
+red2,
+
+blue4,
+blue3,
+blue2
+
+};
+}
+
+function tacticalResult(board){
+
+    const info = getLineInfo(board);
+
+    return {
+        redLines: info.redLines,
+        blueLines: info.blueLines
+    };
+
+}
+
+function getBingoCells(board, mark){
+    const cells = [];
+
+    lines.forEach(line=>{
+        if(line.every(i=>board[i].m===mark)){
+            cells.push(...line);
+        }
+    });
+
+    return [...new Set(cells)];
+}
+
+function getWinnerMark(board){
+
+    const info = getLineInfo(board);
+
+    if(info.redLines >= 1){
+        return 2;
+    }
+
+    if(info.blueLines >= 2){
+        return 1;
+    }
+
+    return null;
+}
+function getTacticalWinner(board){
+
+    const info = getLineInfo(board);
+
+    console.log(
+        "CHECK WIN",
+        "RED", info.redLines,
+        "BLUE", info.blueLines
+    );
+
+    if(info.redLines >= 1){
+        return "RED";
+    }
+
+    if(info.blueLines >= 2){
+        return "BLUE";
+    }
+
+    return null;
+}
+
 function lose(){
-gameOver=true;
-result.textContent='YOU LOSE';
+
+    const winnerMark =
+        getWinnerMark(c);
+
+    cpuBingoCells =
+        getBingoCells(c,winnerMark);
+
+    draw();
+
+console.log("LOSE EXECUTED");
+
+    gameOver = true;
+
+    result.textContent = "💀 YOU LOSE";
+    result.style.color = "#cc66ff";
+
+result.style.webkitTextStroke =
+"2px #660099";
+
+result.style.textShadow =
+"0 0 10px #cc66ff, 0 0 20px #cc66ff, 0 0 40px #cc66ff";
 }
 
 function drawGame(){
 
-gameOver = true;
-result.textContent = 'DRAW';
+    gameOver = true;
+
+    result.textContent = "🤝 DRAW";
+    result.style.color = "#4da6ff";
+
+    result.style.textShadow =
+    "0 0 10px #4da6ff, 0 0 20px #4da6ff";
 
 }
 
-function restart(){
-result.textContent='';
-init();
-}
 
 function checkDraw(){
 
@@ -615,8 +830,9 @@ if(x.n==n)x.m=1;
 });
 
 c.forEach(x=>{
-if(x.n==n)x.m=2;
+    if(x.n==n)x.m=2;
 });
+
 
 totalCalls++;
 
@@ -629,9 +845,25 @@ draw();
 
 playerTurn=false;
 
-if(bingo(c,2)){
-lose();
-return;
+const playerWinner =
+getTacticalWinner(p);
+
+const cpuWinner =
+getTacticalWinner(c);
+
+if(playerWinner && cpuWinner){
+    drawGame();
+    return;
+}
+
+if(playerWinner){
+    win();
+    return;
+}
+
+if(cpuWinner){
+    lose();
+    return;
 }
 
 if(checkDraw()){
@@ -648,15 +880,7 @@ function cpuMove(){
 
 let n;
 
-if(cpuLevel==="HARD"){
-    n = cpuHardMove();
-}
-else if(cpuLevel==="NORMAL"){
-    n = cpuNormalMove();
-}
-else{
-    n = cpuEasyMove();
-}
+n = cpuTacticalMove();
 
 if(n==null)return;
 
@@ -673,11 +897,26 @@ p.forEach(x=>{
 totalCalls++;
 draw();
 
-if(bingo(p,2)){
-    win();
+const cpuWinner =
+getTacticalWinner(c);
+
+const playerWinner =
+getTacticalWinner(p);
+
+if(playerWinner && cpuWinner){
+    drawGame();
     return;
 }
 
+if(cpuWinner){
+    lose();
+    return;
+}
+
+if(playerWinner){
+    win();
+    return;
+}
 if(checkDraw()){
     return;
 }
@@ -686,21 +925,52 @@ playerTurn=true;
 }
 
 function win(){
-gameOver=true;
-result.textContent='YOU WIN';
-}
 
+    const winnerMark =
+        getWinnerMark(p);
+
+    playerBingoCells =
+        getBingoCells(p,winnerMark);
+
+    draw();
+
+    gameOver = true;
+
+    result.textContent = "★ BINGO ★";
+result.style.color = "#FFD700";
+result.style.animation = "bingoFlash 0.6s ease-out";
+result.style.textShadow =
+"0 0 10px #FFD700, 0 0 20px #FFD700";
+
+    setTimeout(()=>{
+        result.textContent = "🏆 YOU WIN";
+        result.style.color = "#FFD700";
+        result.style.animation = "";
+    },2000);
+
+}
 
 function changeMode(mode){
 
-if(totalCalls > 0){
-    return;
+    if(totalCalls > 0){
+        return;
+    }
+
+    viewMode = mode;
+
+    updateButtons();
+
+    draw();
 }
 
-viewMode = mode;
-updateButtons();
-restart();
+function restart(){
 
+    playerBingoCells = [];
+    cpuBingoCells = [];
+
+    result.textContent='';
+
+    init();
 }
 
 function changeLevel(level){
@@ -772,6 +1042,181 @@ function cloneBoard(board){
         n:x.n,
         m:x.m
     }));
+
+}
+
+function evaluateTacticalPosition(board){
+
+    const info = getLineInfo(board);
+
+    let score = 0;
+
+    score += info.redLines * 10000;
+
+score += info.red4 * 2000;
+score += info.red3 * 300;
+score += info.red2 * 50;
+
+score += info.blueLines * 200;
+
+score += info.blue4 * 50;
+score += info.blue3 * 20;
+score += info.blue2 * 5;
+    return score;
+
+}
+
+function cpuTacticalMove(){
+
+    const av = getAvailableNumbers();
+
+    // 初手だけランダム
+    if(totalCalls <= 1){
+        return av[
+            Math.floor(Math.random()*av.length)
+        ];
+    }
+
+    console.log("AVAILABLE", av);
+
+    if(!av.length) return null;
+
+    let bestNum = null;
+    let bestScore = -999999;
+
+    av.forEach(num=>{
+
+        const testCPU = cloneBoard(c);
+const testPlayer = cloneBoard(p);
+
+const cpuIndex =
+testCPU.findIndex(
+    x=>x.n===num
+);
+
+const playerIndex =
+testPlayer.findIndex(
+    x=>x.n===num
+);
+
+// CPU側は青
+testCPU[cpuIndex].m = 1;
+
+// 相手側は赤
+testPlayer[playerIndex].m = 2;
+
+const cpuInfo =
+    getLineInfo(testCPU);
+
+console.log(cpuInfo);
+
+const playerInfo =
+    getLineInfo(testPlayer);
+
+let score = 0;
+
+let winBonus = 0;
+let lineBonus = 0;
+
+// 勝利
+if(cpuInfo.blueLines >= 2){
+    score += 100000;
+}
+
+// 青ライン完成
+else if(cpuInfo.blueLines === 1){
+    score += 1000;
+}
+
+// 赤ライン完成
+if(cpuInfo.redLines >= 1){
+    score += 5000;
+}
+
+// 赤育成
+score += cpuInfo.red4 * 500;
+score += cpuInfo.red3 * 150;
+score += cpuInfo.red2 * 50;
+
+// 青育成
+score += cpuInfo.blue4 * 350;
+score += cpuInfo.blue3 * 120;
+score += cpuInfo.blue2 * 40;
+
+
+if(cpuLevel === "HARD"){
+
+    // 相手青
+    score -= playerInfo.blue4 * 200;
+    score -= playerInfo.blue3 * 50;
+    score -= playerInfo.blue2 * 10;
+
+    // 相手赤
+    score -= playerInfo.red4 * 100;
+    score -= playerInfo.red3 * 30;
+    score -= playerInfo.red2 * 10;
+
+    const visible =
+    getVisiblePlayerCells();
+
+    visible.forEach(v=>{
+
+        if(num === v.num){
+            score += 300;
+        }
+
+    });
+
+}
+
+
+console.log(
+    'CHECK',
+    num,
+
+    'BLUE_LINES', cpuInfo.blueLines,
+
+    'P_BLUE4', playerInfo.blue4,
+    'P_BLUE3', playerInfo.blue3,
+    'P_BLUE2', playerInfo.blue2,
+
+    'P_RED4', playerInfo.red4,
+    'P_RED3', playerInfo.red3,
+    'P_RED2', playerInfo.red2,
+
+    'SCORE', score
+);
+
+
+
+   if(
+    score > bestScore ||
+    (score === bestScore && Math.random() < 0.5)
+){
+    bestScore = score;
+    bestNum = num;
+}
+
+});
+
+console.log(
+    "BEST",
+    bestNum,
+    "PLAYER_INDEX",
+    p.findIndex(x=>x.n===bestNum)
+);
+
+
+return bestNum;
+
+}
+
+function testTacticalScore(){
+
+    const score =
+    evaluateTacticalPosition(c);
+
+    console.log("TACTICAL SCORE =",score);
 
 }
 
@@ -934,6 +1379,8 @@ function closeModeHelp(){
         .style.display = "none";
 
 }
+
+
 
 init();
 
