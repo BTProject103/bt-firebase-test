@@ -24,6 +24,7 @@ gap:18px;
 display:flex;
 flex-direction:column;
 gap:5px;
+align-items:center;
 }
 
 .modeRow{
@@ -116,6 +117,31 @@ border:2px solid #fff;
 #backBtn:hover{
     background:#222;
 }
+
+#scoreBoard{
+    font-size:20px;
+    font-weight:bold;
+    color:#FFD700;
+    text-align:center;
+    margin-top:5px;
+    margin-bottom:10px;
+}
+
+#matchInfo{
+    text-align:center;
+    font-size:22px;
+    font-weight:bold;
+    color:#FFD700;
+    margin-top:5px;
+    margin-bottom:10px;
+}
+
+#backBtn{
+    display:block;
+    margin:15px auto;
+    clear:both;
+}
+
 .selected{
 opacity:1;
 box-shadow:0 0 10px #fff;
@@ -271,6 +297,46 @@ border:none;
 
 <h1>BINGO TACTICS</h1>
 
+
+<div style="
+display:flex;
+align-items:center;
+justify-content:center;
+gap:6px;
+margin-bottom:5px;
+font-weight:bold;
+">
+GAME TYPE
+
+<button class="helpBtn"
+style="
+margin:0;
+width:32px!important;
+height:32px!important;
+font-size:18px;
+"
+onclick="showGameTypeHelp()">
+?
+</button>
+</div>
+
+
+<div class="cpuLevelTop">
+
+<button id="practiceBtn"
+class="selected"
+onclick="changeGameType('PRACTICE')">
+PRACTICE
+</button>
+
+<button id="championshipBtn"
+class="notSelected"
+onclick="changeGameType('CHAMPIONSHIP')">
+CHAMPIONSHIP
+</button>
+
+</div>
+
 <h4>CPU LEVEL</h4>
 
 <div class="cpuLevelTop">
@@ -327,6 +393,14 @@ onclick="showModeHelp()">
 
 </div>
 
+<div id="matchInfo" style="display:none;">
+
+    <div id="championshipLabel">
+        CHAMPIONSHIP
+    </div>
+
+</div>
+
 <button id="openBtn"
 class="openBtn notSelected"
 onclick="changeMode('OPEN')">
@@ -355,12 +429,21 @@ BLIND
 
 <div id="result"></div>
 
-<button class="resetBtn" id="resetBtn">RESET</button>
+<div id="scoreBoard">
+    <span id="roundLabel">ROUND 1 / 3</span>
+    &nbsp;&nbsp;&nbsp;
+    <span id="matchScore">
+        PLAYER 0 - 0 CPU
+    </span>
+</div>
 
-<br><br>
+<button class="resetBtn" id="resetBtn">
+    RESET
+</button>
+
 
 <button id="backBtn" onclick="history.back()">
-← BASIC TOP
+← TACTICAL TOP
 </button>
 
 <div id="modeHelpPopup" class="popup">
@@ -409,6 +492,109 @@ BTの基本プレースタイルです。<br>
     </div>
 
 </div>
+
+<div id="gameTypeHelpPopup" class="popup">
+
+    <div class="popupContent">
+
+        <h2>GAME TYPE HELP</h2>
+
+        <div id="gameTypePage1">
+
+            <h3>🎯 PRACTICE</h3>
+
+            <p>
+            CPUとの対戦を通じて
+            ルールや戦術を自由に練習できます。
+            <br><br>
+            CPU LEVELやCPU VISIONを
+            変更しながら、
+            自分に合った戦い方を
+            見つけましょう。
+            <br><br>
+            おすすめ
+            <br>
+            EASY → NORMAL → HARD
+            <br><br>
+            SEMI → BLIND
+            <br><br>
+            の順に挑戦すると
+            自然に上達できます。
+            </p>
+
+            <button onclick="nextGameTypeHelp()">
+            NEXT ▶
+            </button>
+
+        </div>
+
+        <div id="gameTypePage2" style="display:none;">
+
+            <h3>🏆 CHAMPIONSHIP</h3>
+
+            <p>
+            3 ROUND MATCH
+            <br><br>
+
+            🔴 RED 1 LINE BINGO
+            <br>
+            20 POINTS
+            <br><br>
+
+            🔵 BLUE 2 LINE BINGO
+            <br>
+            10 POINTS
+            <br><br>
+
+            🔥 RED 2 LINE BINGO
+            <br>
+            30 POINTS
+            <br>
+            （同時完成時のみ）
+            <br><br>
+
+            ⭐ FINAL ROUND（ROUND 3）
+            <br>
+            ポイント ×1.5
+            <br><br>
+
+            👁 CPU VISION
+            <br>
+            BLIND固定
+            </p>
+
+            <p style="color:#FFD600;">
+            💡 POINT
+            <br><br>
+
+            FINAL ROUNDは1.5倍。
+            <br>
+            途中で劣勢でも、
+            一発逆転のチャンスがあります。
+            <br><br>
+
+            RED 2 LINE BINGOは
+            同時完成時のみ発生する
+            高得点ボーナスです。
+            <br><br>
+
+            最後まで勝負はわかりません。
+            </p>
+
+            <button onclick="prevGameTypeHelp()">
+            ◀ BACK
+            </button>
+
+        </div>
+
+        <button onclick="closeGameTypeHelp()">
+        CLOSE
+        </button>
+
+    </div>
+
+</div>
+</div>
 <script>
 
 
@@ -431,13 +617,40 @@ resetBtn.addEventListener("touchcancel", cancelResetHold);
 
 function startResetHold(){
 
-    resetBtn.textContent = "HOLD...";
+    if(gameType === "CHAMPIONSHIP" &&
+       !championshipFinished){
+
+        resetBtn.textContent = "HOLD TO GIVE UP";
+
+    }else{
+
+        resetBtn.textContent = "HOLD TO RESET";
+
+    }
 
     resetHoldTimer = setTimeout(()=>{
 
-        resetBtn.textContent = "RESET";
+       if(gameType === "CHAMPIONSHIP" && !championshipFinished){
 
-        restart();
+            if(!confirm("本当に GIVE UP しますか？")){
+                resetBtn.textContent = "GIVE UP";
+                return;
+            }
+
+           if(!confirm("GIVE UPすると、このChampionshipは敗北になります。\nそれでも GIVE UP しますか？")){
+                resetBtn.textContent = "GIVE UP";
+                return;
+            }
+
+championshipFinished = true;
+
+cpuScore = 999;
+
+showChampionshipResult();
+        }else{
+            resetBtn.textContent = "RESET";
+            restart();
+        }
 
     },1500);
 }
@@ -446,7 +659,15 @@ function cancelResetHold(){
 
     clearTimeout(resetHoldTimer);
 
-    resetBtn.textContent = "RESET";
+    if(gameType === "CHAMPIONSHIP" &&
+       !championshipFinished){
+
+        resetBtn.textContent = "🏳 GIVE UP";
+
+    }else{
+
+        resetBtn.textContent = "RESET";
+    }
 }
 
 let playerTurn = true;
@@ -467,8 +688,13 @@ let totalCalls = 0;
 let selectTimer = null;
 let viewMode = "SEMI";
 let cpuLevel = "EASY";
+let gameType = "PRACTICE";
 let playerBingoCells = [];
 let cpuBingoCells = [];
+let currentRound = 1;
+let playerScore = 0;
+let cpuScore = 0;
+let championshipFinished = false;
 
 const lines = [
 [0,1,2,3,4],
@@ -487,6 +713,11 @@ const lines = [
 
 function init(){
 
+playerBingoCells = [];
+cpuBingoCells = [];
+
+result.textContent = "";
+
 p = sh(nums).map(n=>({n,m:0}));
 c = sh(nums).map(n=>({n,m:0}));
 
@@ -497,6 +728,25 @@ console.log(
 
 playerTurn = true;
 gameOver = false;
+
+console.log(
+    "INIT DEBUG",
+    gameType,
+    championshipFinished
+);
+
+if(gameType === "CHAMPIONSHIP" && !championshipFinished){
+resetBtn.textContent = "🏳 GIVE UP";
+resetBtn.style.background = "#000";
+resetBtn.style.color = "#ff3333";
+resetBtn.style.border = "2px solid #ff3333";
+resetBtn.style.boxShadow = "0 0 10px #ff3333";
+}else{
+    resetBtn.textContent = "RESET";
+    resetBtn.style.background = "";
+    resetBtn.style.color = "";
+    resetBtn.style.border = "";
+}
 
 selectedNum = null;
 lastCalledNum = null;
@@ -510,7 +760,13 @@ sh([...Array(25)].map((_,i)=>i))
 
 draw();
 
-updateButtons();
+updateScoreBoard();
+
+document.getElementById("scoreBoard").style.display =
+    gameType === "CHAMPIONSHIP"
+    ? "block"
+    : "none";
+
 
 console.log(
         tacticalResult(c)
@@ -604,6 +860,27 @@ else if(viewMode==="BLIND"){
 
     d.textContent='？';
 
+    if(
+        gameOver &&
+        cpuBingoCells.includes(index)
+    ){
+
+        d.textContent = '■';
+
+        if(x.m==1){
+            d.classList.add('blue');
+        }
+
+        if(x.m==2){
+            d.classList.add('red');
+        }
+
+        d.style.border =
+            "4px solid #FFD700";
+
+        d.style.boxShadow =
+            "0 0 10px #FFD700";
+    }
 }
 
 cpu.appendChild(d);
@@ -719,6 +996,32 @@ function getWinnerMark(board){
 
     return null;
 }
+
+function getRoundScore(board){
+
+    const info = getLineInfo(board);
+
+let score = 0;
+
+if(info.redLines >= 2){
+    score = 30;
+}
+else if(info.redLines >= 1){
+    score = 20;
+}
+else if(info.blueLines >= 2){
+    score = 10;
+}
+
+if(currentRound === 3){
+    score = Math.round(score * 1.5);
+}
+
+return score;
+
+
+}
+
 function getTacticalWinner(board){
 
     const info = getLineInfo(board);
@@ -748,20 +1051,61 @@ function lose(){
     cpuBingoCells =
         getBingoCells(c,winnerMark);
 
-    draw();
+    cpuScore +=
+        getRoundScore(c);
 
-console.log("LOSE EXECUTED");
+    updateScoreBoard();
+
+console.log(
+        "CPU WIN CELLS",
+        cpuBingoCells
+    );
 
     gameOver = true;
 
-    result.textContent = "💀 YOU LOSE";
+    draw();
+
+    console.log("LOSE EXECUTED");
+
+   result.textContent = "💀 YOU LOSE";
     result.style.color = "#cc66ff";
 
-result.style.webkitTextStroke =
-"2px #660099";
+    result.style.webkitTextStroke =
+        "2px #660099";
 
-result.style.textShadow =
-"0 0 10px #cc66ff, 0 0 20px #cc66ff, 0 0 40px #cc66ff";
+    result.style.textShadow =
+        "0 0 10px #cc66ff, 0 0 20px #cc66ff, 0 0 40px #cc66ff";
+
+setTimeout(()=>{
+
+    if(gameType === "CHAMPIONSHIP"){
+
+        if(currentRound < 3){
+
+    currentRound++;
+
+    if(currentRound === 2){
+
+        showRound2Start();
+
+    }else if(currentRound === 3){
+
+        showFinalRoundStart();
+
+    }
+
+    setTimeout(()=>{
+        init();
+    },2000);
+
+}else{
+
+    showChampionshipResult();
+}
+
+    }
+
+},5000);
 }
 
 function drawGame(){
@@ -773,9 +1117,112 @@ function drawGame(){
 
     result.style.textShadow =
     "0 0 10px #4da6ff, 0 0 20px #4da6ff";
+setTimeout(()=>{
+
+    if(gameType === "CHAMPIONSHIP"){
+
+        if(currentRound < 3){
+
+    currentRound++;
+
+    if(currentRound === 2){
+
+        showRound2Start();
+
+    }else if(currentRound === 3){
+
+        showFinalRoundStart();
+
+    }
+
+    setTimeout(()=>{
+        init();
+    },2000);
+
+}else{
+
+    showChampionshipResult();
+}
+    }
+
+},5000);
 
 }
 
+function showChampionshipResult(){
+
+    championshipFinished = true;
+
+    if(playerScore > cpuScore){
+
+        result.textContent =
+            "🏆 CHAMPIONSHIP WIN";
+
+        result.style.color = "#FFD700";
+
+    }
+    else if(cpuScore > playerScore){
+
+        result.textContent =
+            "💀 CHAMPIONSHIP LOSE";
+
+        result.style.color = "#cc66ff";
+
+    }
+    else{
+
+        result.textContent =
+            "🤝 CHAMPIONSHIP DRAW";
+
+        result.style.color = "#4da6ff";
+
+    }
+    resetBtn.textContent = "RESET";
+
+    resetBtn.style.background = "";
+    resetBtn.style.color = "";
+    resetBtn.style.border = "";
+}
+
+function showChampionshipStart(){
+
+    result.style.color = "#00E5FF";
+
+    result.innerHTML =
+        "🏆 CHAMPIONSHIP<br><span style='font-size:4vw'>3 ROUND MATCH</span>";
+
+    result.style.display = "block";
+
+    setTimeout(()=>{
+        result.textContent = "";
+    },2000);
+}
+
+function showRound2Start(){
+
+    result.style.color = "#00E5FF";
+
+    result.innerHTML =
+        "ROUND 2";
+
+    result.style.display = "block";
+
+    setTimeout(()=>{
+        result.textContent = "";
+    },2000);
+}
+
+function showFinalRoundStart(){
+
+    result.style.color = "#FF9900";
+
+    result.innerHTML =
+        "⭐ FINAL ROUND<br>" +
+        "<span style='font-size:4vw;color:#FFD700;'>×1.5 POINT</span>";
+
+    result.style.display = "block";
+
+}
 
 function checkDraw(){
 
@@ -852,7 +1299,19 @@ const cpuWinner =
 getTacticalWinner(c);
 
 if(playerWinner && cpuWinner){
-    drawGame();
+
+    gameOver = true;
+
+    result.textContent =
+    "OPPONENT ALSO\nBINGO!!";
+
+    result.style.whiteSpace = "pre-line";
+    result.style.color = "#FFD700";
+
+    setTimeout(()=>{
+        drawGame();
+    },3000);
+
     return;
 }
 
@@ -904,7 +1363,19 @@ const playerWinner =
 getTacticalWinner(p);
 
 if(playerWinner && cpuWinner){
-    drawGame();
+
+    gameOver = true;
+
+    result.textContent =
+    "OPPONENT ALSO\nBINGO!!";
+
+    result.style.whiteSpace = "pre-line";
+    result.style.color = "#FFD700";
+
+    setTimeout(()=>{
+        drawGame();
+    },2000);
+
     return;
 }
 
@@ -926,11 +1397,19 @@ playerTurn=true;
 
 function win(){
 
+console.log("WIN FUNCTION");
+
     const winnerMark =
         getWinnerMark(p);
 
     playerBingoCells =
         getBingoCells(p,winnerMark);
+
+   playerScore +=
+    getRoundScore(p);
+
+updateScoreBoard();
+
 
     draw();
 
@@ -942,17 +1421,56 @@ result.style.animation = "bingoFlash 0.6s ease-out";
 result.style.textShadow =
 "0 0 10px #FFD700, 0 0 20px #FFD700";
 
-    setTimeout(()=>{
+setTimeout(()=>{
+
+    if(gameType === "CHAMPIONSHIP"){
+
+        if(currentRound < 3){
+
+            currentRound++;
+
+            if(currentRound === 2){
+
+                showRound2Start();
+
+            }else if(currentRound === 3){
+
+                showFinalRoundStart();
+
+            }
+
+            setTimeout(()=>{
+                init();
+            },3500);
+
+        }else{
+
+            showChampionshipResult();
+        }
+
+    }else{
+
         result.textContent = "🏆 YOU WIN";
         result.style.color = "#FFD700";
         result.style.animation = "";
-    },2000);
+    }
+
+},3000);
+    
 
 }
+
 
 function changeMode(mode){
 
     if(totalCalls > 0){
+        return;
+    }
+
+    if(
+        gameType === "CHAMPIONSHIP" &&
+        mode !== "BLIND"
+    ){
         return;
     }
 
@@ -965,6 +1483,13 @@ function changeMode(mode){
 
 function restart(){
 
+    currentRound = 1;
+
+    playerScore = 0;
+    cpuScore = 0;
+
+    championshipFinished = false;
+
     playerBingoCells = [];
     cpuBingoCells = [];
 
@@ -973,21 +1498,81 @@ function restart(){
     init();
 }
 
+function updateScoreBoard(){
+
+    document.getElementById("roundLabel").textContent =
+        "ROUND " + currentRound + " / 3";
+
+    document.getElementById("matchScore").textContent =
+        "PLAYER " +
+        playerScore +
+        " - " +
+        cpuScore +
+        " CPU";
+}
+
+
+
 function changeLevel(level){
+
     if(totalCalls > 0){
         return;
     }
 
     cpuLevel = level;
 
-    
+    updateButtons();
+}
+
+function changeGameType(type){
+    console.log("changeGameType =", type);
+
+    if(totalCalls > 0){
+        return;
+    }
+
+    gameType = type;
+
+if(gameType === "CHAMPIONSHIP"){
+
+    viewMode = "BLIND";
+
+    showChampionshipStart();
+}
+
+
+    document.getElementById("scoreBoard").style.display =
+        gameType === "CHAMPIONSHIP"
+        ? "block"
+        : "none";
 
     updateButtons();
+if(gameType === "CHAMPIONSHIP" && !championshipFinished){
+resetBtn.textContent = "🏳 GIVE UP";
+resetBtn.style.background = "#000";
+resetBtn.style.color = "#ff3333";
+resetBtn.style.border = "2px solid #ff3333";
+resetBtn.style.boxShadow = "0 0 10px #ff3333";
+}else{
+    resetBtn.textContent = "RESET";
+    resetBtn.style.background = "";
+    resetBtn.style.color = "";
+    resetBtn.style.border = "";
+}
+}
+
+function updateRoundDisplay(){
+    document.getElementById("roundLabel").textContent =
+        `ROUND ${currentRound} / 3`;
+
 }
 
 function updateButtons(){
 
+
+
     const levels = ["easy","normal","hard"];
+   
 
     levels.forEach(level=>{
         document.getElementById(level+"Btn")
@@ -1019,6 +1604,44 @@ function updateButtons(){
 
     document.getElementById(viewMode.toLowerCase()+"Btn")
         .classList.add("selected");
+
+    ["practice","championship"]
+    .forEach(type=>{
+
+        document.getElementById(type+"Btn")
+            .classList.remove("selected");
+
+        document.getElementById(type+"Btn")
+            .classList.add("notSelected");
+
+    });
+
+    document.getElementById(
+        gameType.toLowerCase()+"Btn"
+    ).classList.remove("notSelected");
+
+    document.getElementById(
+        gameType.toLowerCase()+"Btn"
+    ).classList.add("selected");
+
+
+if(gameType === "CHAMPIONSHIP"){
+
+    document.getElementById("openBtn").disabled = true;
+    document.getElementById("semiBtn").disabled = true;
+
+    document.getElementById("openBtn").style.opacity = "0.2";
+    document.getElementById("semiBtn").style.opacity = "0.2";
+
+}else{
+
+    document.getElementById("openBtn").disabled = false;
+    document.getElementById("semiBtn").disabled = false;
+
+    document.getElementById("openBtn").style.opacity = "";
+    document.getElementById("semiBtn").style.opacity = "";
+}
+
 }
 
 
@@ -1081,6 +1704,13 @@ function cpuTacticalMove(){
 
     if(!av.length) return null;
 
+console.log(
+    "CHAMP",
+    currentRound,
+    playerScore,
+    cpuScore
+);
+
     let bestNum = null;
     let bestScore = -999999;
 
@@ -1115,6 +1745,48 @@ const playerInfo =
 
 let score = 0;
 
+let attackBonus = 0;
+
+if(
+    gameType === "CHAMPIONSHIP" &&
+    currentRound >= 2 &&
+    cpuScore < playerScore
+){
+    attackBonus = 100;
+}
+
+let comebackMode = false;
+
+if(
+    gameType === "CHAMPIONSHIP" &&
+    currentRound === 3 &&
+    cpuScore < playerScore
+)
+{
+    comebackMode = true;
+}
+
+let desperateMode = false;
+
+if(comebackMode){
+
+    const scoreGap =
+        playerScore - cpuScore;
+
+    if(scoreGap >= 30){
+        desperateMode = true;
+    }
+
+    console.log(
+        "COMEBACK",
+        currentRound,
+        playerScore,
+        cpuScore,
+        "GAP",
+        scoreGap
+    );
+}
+
 let winBonus = 0;
 let lineBonus = 0;
 
@@ -1125,23 +1797,72 @@ if(cpuInfo.blueLines >= 2){
 
 // 青ライン完成
 else if(cpuInfo.blueLines === 1){
-    score += 1000;
+
+    if(
+        gameType === "CHAMPIONSHIP" &&
+        currentRound === 3 &&
+        cpuScore < playerScore
+    ){
+        score += 300;
+    }
+    else{
+        score += 1000;
+    }
 }
 
 // 赤ライン完成
 if(cpuInfo.redLines >= 1){
-    score += 5000;
+
+    if(desperateMode){
+        score += 10000;
+    }
+    else{
+        score += 5000;
+    }
+
 }
 
+
 // 赤育成
-score += cpuInfo.red4 * 500;
-score += cpuInfo.red3 * 150;
-score += cpuInfo.red2 * 50;
+score += cpuInfo.red4 * (500 + attackBonus);
+score += cpuInfo.red3 * (150 + attackBonus);
+score += cpuInfo.red2 * (50 + attackBonus);
+
+if(comebackMode){
+    score += cpuInfo.red4 * 300;
+    score += cpuInfo.red3 * 150;
+}
+
+if(desperateMode){
+    score += cpuInfo.red4 * 300;
+    score += cpuInfo.red3 * 300;
+}
+
 
 // 青育成
 score += cpuInfo.blue4 * 350;
 score += cpuInfo.blue3 * 120;
 score += cpuInfo.blue2 * 40;
+
+// Championship逃げ切りモード
+if(
+    gameType === "CHAMPIONSHIP"&&
+    currentRound === 3 &&
+    cpuScore > playerScore
+){
+    score += cpuInfo.blue4 * 200;
+    score += cpuInfo.blue3 * 80;
+}
+
+// Championship守備補正
+if(
+    gameType === "CHAMPIONSHIP" &&
+    currentRound >= 2 &&
+    cpuScore > playerScore
+){
+    score -= playerInfo.red4 * 100;
+    score -= playerInfo.red3 * 50;
+}
 
 
 if(cpuLevel === "HARD"){
@@ -1168,8 +1889,14 @@ if(cpuLevel === "HARD"){
     });
 
 }
-
-
+/*
+console.log(
+    "CHAMP",
+    currentRound,
+    champPlayerScore,
+    champCpuScore
+);
+*/
 console.log(
     'CHECK',
     num,
@@ -1306,6 +2033,9 @@ if(!av.length) return null;
 let bestNum = null;
 let bestScore = -999999;
 
+const champPlayerScore = playerScore;
+const champCpuScore = cpuScore;
+
 av.forEach(num=>{
 
 const cpuIndex =
@@ -1380,11 +2110,47 @@ function closeModeHelp(){
 
 }
 
+function showGameTypeHelp(){
+    document.getElementById(
+        "gameTypeHelpPopup"
+    ).style.display = "flex";
 
+    document.getElementById(
+        "gameTypePage1"
+    ).style.display = "block";
+
+    document.getElementById(
+        "gameTypePage2"
+    ).style.display = "none";
+}
+
+function closeGameTypeHelp(){
+    document.getElementById(
+        "gameTypeHelpPopup"
+    ).style.display = "none";
+}
+
+function nextGameTypeHelp(){
+    document.getElementById(
+        "gameTypePage1"
+    ).style.display = "none";
+
+    document.getElementById(
+        "gameTypePage2"
+    ).style.display = "block";
+}
+
+function prevGameTypeHelp(){
+    document.getElementById(
+        "gameTypePage1"
+    ).style.display = "block";
+
+    document.getElementById(
+        "gameTypePage2"
+    ).style.display = "none";
+}
 
 init();
-
-
 
 </script>
 
