@@ -1215,9 +1215,9 @@ await updateDoc(roomRef,{
     "resultMessage"
     );
 
-   result.innerText = "BINGO!!";
+   result.innerText = "★BINGO★";
 result.style.color = "#FFD700";
-result.style.fontSize = "18vw";
+result.style.fontSize = "12vw";
 result.style.fontWeight = "bold";
 result.style.webkitTextStroke = "2px black";
 result.style.textShadow =
@@ -1230,7 +1230,7 @@ console.log(
     Date.now()
     );
 
-    result.innerText = "YOU WIN";
+    result.innerText = "🏆 YOU WIN";
     result.style.color = "#00ff66";
     result.style.textShadow = "none";
 
@@ -1302,7 +1302,7 @@ else if(
     const result =
     document.getElementById("resultMessage");
 
-    result.innerText = "DRAW";
+    result.innerText = "🤝 DRAW";
 
     gameEnded = true;
 
@@ -1460,20 +1460,27 @@ if(
     }
 
     const result =
-    document.getElementById("resultMessage");
+document.getElementById("resultMessage");
+
+if(gameMode === "TACTICAL"){
 
     result.innerText =
     "OPPONENT ALSO\nBINGO!!";
 
-drawTimer = setTimeout(()=>{
+    drawTimer = setTimeout(()=>{
+        result.innerText = "🤝 DRAW";
+        result.style.color = "#00BFFF";
+    },2000);
 
-    result.innerText = "DRAW";
+}else{
+
+    result.innerText = "🤝 DRAW";
     result.style.color = "#00BFFF";
 
-},2000);
+}
 
 
-    result.style.fontSize = "18vw";
+    result.style.fontSize = "12vw";
     result.style.fontWeight = "bold";
     result.style.webkitTextStroke = "2px black";
 
@@ -1528,7 +1535,7 @@ winner !== (isHost ? "HOST" : "GUEST")
         "resultMessage"
         );
 
-        result.innerText = "YOU LOSE";
+        result.innerText = "💀 YOU LOSE";
         result.style.color = "#A020F0";
 
         if(!rematchTimer){
@@ -2138,9 +2145,9 @@ await updateDoc(roomRef,{
     const result =
     document.getElementById("resultMessage");
 
-    result.innerText = "BINGO!!";
+    result.innerText = "★BINGO★";
 result.style.color = "#FFD700";
-result.style.fontSize = "18vw";
+result.style.fontSize = "12vw";
 result.style.fontWeight = "bold";
 result.style.webkitTextStroke = "2px black";
 result.style.textShadow =
@@ -2153,7 +2160,7 @@ console.log(
     Date.now()
     );
 
-    result.innerText = "YOU WIN";
+    result.innerText = "🏆 YOU WIN";
     result.style.color = "#00ff66";
 
 },1500);
@@ -2242,7 +2249,7 @@ else if(unused === 1){
     const result =
     document.getElementById("resultMessage");
 
-    result.innerText = "DRAW";
+    result.innerText = "🤝 DRAW";
 
     result.style.color = "#00BFFF";
 
@@ -2408,12 +2415,12 @@ if(
 
 drawTimer = setTimeout(()=>{
 
-    result.innerText = "DRAW";
+    result.innerText = "🤝 DRAW";
     result.style.color = "#00BFFF";
 
 },2000);
 
-    result.style.fontSize = "18vw";
+    result.style.fontSize = "12vw";
     result.style.fontWeight = "bold";
     result.style.webkitTextStroke = "2px black";
 
@@ -2471,7 +2478,7 @@ winner !== (isHost ? "HOST" : "GUEST")
         "resultMessage"
         );
 
-        result.innerText = "YOU LOSE";
+        result.innerText = "💀 YOU LOSE";
         result.style.color = "#A020F0";
 
        if(!rematchTimer){
@@ -2984,9 +2991,9 @@ if(
     "resultMessage"
     );
 
-    result.innerText = "BINGO!!";
+    result.innerText = "★BINGO★";
     result.style.color = "#FFD700";
-    result.style.fontSize = "18vw";
+    result.style.fontSize = "12vw";
     result.style.fontWeight = "bold";
     result.style.webkitTextStroke = "2px black";
     result.style.textShadow =
@@ -2994,7 +3001,7 @@ if(
 
     winTimer = setTimeout(()=>{
 
-        result.innerText = "YOU WIN";
+        result.innerText = "🏆 YOU WIN";
         result.style.color = "#00ff66";
         result.style.textShadow = "none";
 
