@@ -1,0 +1,1054 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BT_CPU_Ver1.13_FIX</title>
+
+<style>
+body{
+background:#1c1c1c;
+color:#fff;
+font-family:Arial;
+text-align:center;
+}
+
+.cpuArea{
+display:flex;
+justify-content:center;
+align-items:flex-start;
+gap:18px;
+}
+
+.modeButtons{
+display:flex;
+flex-direction:column;
+gap:5px;
+}
+
+.modeRow{
+display:flex;
+align-items:center;
+gap:5px;
+}
+
+.modeButtons button{
+margin:0;
+width:80px;
+}
+
+.cpuLevelTop{
+    display:flex;
+    justify-content:center;
+    gap:8px;
+    margin:10px 0 15px;
+}
+
+.cpuLevel button,
+.modeButtons button{
+margin:0;
+width:100px;
+}
+
+
+.openBtn{
+background:#4CAF50;
+color:white;
+}
+
+.semiBtn{
+background:#FFD600;
+color:#000;
+}
+
+.blindBtn{
+background:#F44336;
+color:white;
+}
+
+.helpBtn{
+    width:40px !important;
+    min-width:40px !important;
+    max-width:40px !important;
+
+    height:40px !important;
+
+    border-radius:50%;
+    background:#c62828;
+    color:#fff;
+    border:2px solid #fff;
+
+    padding:0;
+    margin:5px auto;
+
+    font-size:22px;
+    font-weight:bold;
+}
+
+.easyBtn{
+background:#42A5F5;
+color:white;
+}
+
+.normalBtn{
+background:#FFD600;
+color:#000;
+}
+
+.hardBtn{
+background:#1c1c1c;
+color:#fff;
+border:2px solid #fff;
+}
+
+#backBtn{
+    margin-top:10px;
+    background:#444;
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:12px 24px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#backBtn:hover{
+    background:#222;
+}
+.selected{
+opacity:1;
+box-shadow:0 0 10px #fff;
+}
+
+.notSelected{
+opacity:0.35;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(5,1fr);
+gap:3px;
+justify-content:center;
+margin:auto;
+}
+
+.resetBtn{
+background:#00BCD4;
+color:white;
+}
+
+
+.player{
+width:340px;
+}
+
+.cpu{
+width:170px;
+margin:0;
+}
+
+.cell{
+height:60px;
+background:#fff;
+color:#000;
+border-radius:6px;
+display:flex;
+align-items:center;
+justify-content:center;
+font-weight:bold;
+border:2px solid transparent;
+box-sizing:border-box;
+}
+
+.cpu .cell{
+height:30px;
+font-size:12px;
+}
+
+.lightBlue{
+background:#bcdcff;
+color:#000;
+}
+
+.blue{
+background:#4d94ff;
+color:#fff;
+}
+
+.lightRed{
+background:#ffc0c0;
+color:#000;
+}
+
+.red{
+background:#ff6666;
+color:#fff;
+}
+
+button{
+padding:10px 20px;
+margin:10px;
+border-radius:8px;
+border:none;
+}
+
+#result{
+    position:fixed;
+    top:50%;
+    left:50%;
+    transform:translate(-50%,-50%);
+    font-size:8vw;
+    font-weight:bold;
+    z-index:9999;
+    pointer-events:none;
+}
+
+@keyframes bingoFlash{
+    0%{
+        transform:translate(-50%,-50%) scale(0.2);
+        opacity:0;
+    }
+
+    70%{
+        transform:translate(-50%,-50%) scale(1.3);
+        opacity:1;
+    }
+
+    100%{
+        transform:translate(-50%,-50%) scale(1);
+        opacity:1;
+    }
+}
+.popup{
+    display:none;
+
+    position:fixed;
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,0.7);
+
+    justify-content:center;
+    align-items:center;
+
+    z-index:9999;
+}
+
+.popupContent{
+    background:#222;
+    color:#fff;
+
+    width:320px;
+    max-width:90%;
+
+    padding:20px;
+
+    border:2px solid #fff;
+    border-radius:12px;
+
+    text-align:left;
+}
+
+.popupContent h2{
+    text-align:center;
+    margin-top:0;
+}
+
+.popupContent button{
+    width:100%;
+    margin-top:15px;
+    background:#00BCD4;
+    color:white;
+}
+</style>
+</head>
+
+<body>
+
+<h1>BINGO TACTICS</h1>
+
+<h4>CPU LEVEL</h4>
+
+<div class="cpuLevelTop">
+
+<button id="easyBtn"
+class="easyBtn selected"
+onclick="changeLevel('EASY')">
+EASY
+</button>
+
+<button id="normalBtn"
+class="normalBtn notSelected"
+onclick="changeLevel('NORMAL')">
+NORMAL
+</button>
+
+<button id="hardBtn"
+class="hardBtn notSelected"
+onclick="changeLevel('HARD')">
+HARD
+</button>
+
+</div>
+
+<h4>CPU BOARD</h4>
+
+
+<div class="cpuArea">
+
+    <div id="cpu" class="board cpu"></div>
+
+   <div class="modeButtons">
+
+<div style="
+display:flex;
+align-items:center;
+justify-content:center;
+gap:6px;
+margin-bottom:5px;
+font-weight:bold;
+">
+CPU VISION
+
+<button class="helpBtn"
+style="
+margin:0;
+width:32px!important;
+height:32px!important;
+font-size:18px;
+"
+onclick="showModeHelp()">
+?
+</button>
+
+</div>
+
+<button id="openBtn"
+class="openBtn notSelected"
+onclick="changeMode('OPEN')">
+OPEN
+</button>
+
+<button id="semiBtn"
+class="semiBtn selected"
+onclick="changeMode('SEMI')">
+SEMI
+</button>
+
+<button id="blindBtn"
+class="blindBtn notSelected"
+onclick="changeMode('BLIND')">
+BLIND
+</button>
+
+</div>
+
+</div>
+
+
+<h4>YOUR BOARD</h4>
+<div id="player" class="board player"></div>
+
+<div id="result"></div>
+
+<button class="resetBtn" id="resetBtn">RESET</button>
+
+<br><br>
+
+<button id="backBtn" onclick="history.back()">
+← BASIC TOP
+</button>
+
+<div id="modeHelpPopup" class="popup">
+
+    <div class="popupContent">
+
+        <h2>MODE HELP</h2>
+
+<p>
+<b>OPEN</b><br>
+CPUボードの数字と状況を表示します。<br>
+<br>
+ルールの理解や戦術練習に適した
+初心者向けモードです。<br>
+<br>
+HARDレベルではCPUの思考傾向を
+観察できるため、対CPU戦術の研究にも
+活用できます。
+</p>
+
+<p>
+<b>SEMI</b><br>
+CPUボードの状況のみ表示します。<br>
+数字は表示されません。<br>
+<br>
+状況把握と記憶力のバランスを
+楽しめる中級者向けモードです。
+</p>
+
+<p>
+<b>BLIND</b><br>
+CPUボードの情報を表示しません。<br>
+<br>
+記憶と推理だけで戦う
+BTの基本プレースタイルです。<br>
+上達を目指すならこのモード推奨。
+</p>
+<p style="text-align:center;color:#FFD600;">
+おすすめ：SEMI → BLIND の順で挑戦
+</p>
+
+        <button onclick="closeModeHelp()">
+        CLOSE
+        </button>
+
+    </div>
+
+</div>
+<script>
+
+
+
+let resetHoldTimer = null;
+
+const resetBtn = document.getElementById("resetBtn");
+
+
+
+// PC
+resetBtn.addEventListener("mousedown", startResetHold);
+resetBtn.addEventListener("mouseup", cancelResetHold);
+resetBtn.addEventListener("mouseleave", cancelResetHold);
+
+// スマホ
+resetBtn.addEventListener("touchstart", startResetHold);
+resetBtn.addEventListener("touchend", cancelResetHold);
+resetBtn.addEventListener("touchcancel", cancelResetHold);
+
+function startResetHold(){
+
+    resetBtn.textContent = "HOLD...";
+
+    resetHoldTimer = setTimeout(()=>{
+
+        resetBtn.textContent = "RESET";
+
+        restart();
+
+    },1500);
+}
+
+function cancelResetHold(){
+
+    clearTimeout(resetHoldTimer);
+
+    resetBtn.textContent = "RESET";
+}
+
+let playerTurn = true;
+let gameOver = false;
+
+const nums = [...Array(25)].map((_,i)=>i+1);
+
+function sh(a){
+    return [...a].sort(()=>Math.random()-.5);
+}
+
+let p,c;
+
+let hardVisibleIndexes = [];
+let selectedNum = null;
+let lastCalledNum = null;
+let totalCalls = 0;
+let selectTimer = null;
+let viewMode = "SEMI";
+let cpuLevel = "EASY";
+let cpuBingoCells = [];
+
+
+const lines = [
+[0,1,2,3,4],
+[5,6,7,8,9],
+[10,11,12,13,14],
+[15,16,17,18,19],
+[20,21,22,23,24],
+[0,5,10,15,20],
+[1,6,11,16,21],
+[2,7,12,17,22],
+[3,8,13,18,23],
+[4,9,14,19,24],
+[0,6,12,18,24],
+[4,8,12,16,20]
+];
+
+function init(){
+
+p = sh(nums).map(n=>({n,m:0}));
+c = sh(nums).map(n=>({n,m:0}));
+
+playerTurn = true;
+gameOver = false;
+
+selectedNum = null;
+lastCalledNum = null;
+totalCalls = 0;
+
+
+hardVisibleIndexes =
+sh([...Array(25)].map((_,i)=>i))
+.slice(0,8);
+
+draw();
+
+updateButtons();
+
+}
+
+function draw(){
+
+player.innerHTML = '';
+cpu.innerHTML = '';
+
+p.forEach(x=>{
+
+let d = document.createElement('div');
+
+d.className='cell';
+
+if(x.m==1)d.classList.add('blue');
+if(x.m==2)d.classList.add('red');
+
+if(x.n===selectedNum){
+d.classList.remove('blue','red');
+d.classList.add('lightBlue');
+}
+
+if(x.n===lastCalledNum){
+d.style.border='4px solid yellow';
+}
+
+d.textContent=x.n;
+
+d.onclick=()=>move(x.n);
+
+player.appendChild(d);
+
+});
+
+c.forEach((x,index)=>{
+
+    let d=document.createElement('div');
+
+d.className='cell';
+
+if(viewMode==="OPEN"){
+
+    if(x.m==1)d.classList.add('blue');
+    if(x.m==2)d.classList.add('red');
+
+    if(x.n===lastCalledNum){
+        d.style.border='4px solid yellow';
+    }
+
+    d.textContent=x.n;
+}
+
+else if(viewMode==="SEMI"){
+
+    if(x.m==1)d.classList.add('blue');
+    if(x.m==2)d.classList.add('red');
+
+    if(x.n===lastCalledNum){
+        d.style.border='4px solid yellow';
+    }
+
+    d.textContent = x.m ? '■' : '□';
+}
+
+else if(viewMode==="BLIND"){
+
+    d.textContent='？';
+
+    if(
+        gameOver &&
+        cpuBingoCells.includes(index)
+    ){
+S
+        d.textContent = "■";
+
+        d.classList.add('red');
+
+        d.style.border =
+        "4px solid #FFD700";
+
+        d.style.boxShadow =
+        "0 0 10px #FFD700";
+    }
+}
+
+cpu.appendChild(d);
+
+});
+
+}
+
+function getBingoCells(board, mark){
+
+    const cells = [];
+
+    lines.forEach(line=>{
+
+        if(line.every(i=>board[i].m===mark)){
+            cells.push(...line);
+        }
+
+    });
+
+console.log("GET BINGO", cells);
+
+    return [...new Set(cells)];
+}
+
+function bingo(board,mark){
+
+    return lines.some(line=>
+        line.every(i=>board[i].m==mark)
+    );
+
+}
+
+function lose(){
+
+ console.log(c);
+
+    cpuBingoCells = getBingoCells(c,2);
+
+console.log("CPU BINGO CELLS", cpuBingoCells);
+
+    gameOver = true;
+    draw();
+
+    result.textContent = "💀 YOU LOSE";
+    result.style.color = "#cc66ff";
+
+    result.style.webkitTextStroke =
+    "2px #660099";
+
+    result.style.textShadow =
+    "0 0 10px #cc66ff, 0 0 20px #cc66ff, 0 0 40px #cc66ff";
+}
+
+function drawGame(){
+
+    gameOver = true;
+
+    result.textContent = "🤝 DRAW";
+    result.style.color = "#4da6ff";
+
+    result.style.textShadow =
+    "0 0 10px #4da6ff, 0 0 20px #4da6ff";
+
+}
+
+function restart(){
+result.textContent='';
+init();
+}
+
+function checkDraw(){
+
+if(totalCalls >= 24){
+
+drawGame();
+return true;
+
+}
+
+return false;
+
+}
+
+function move(n){
+
+if(!playerTurn || gameOver) return;
+
+const cell = p.find(x=>x.n==n);
+
+if(cell.m !== 0) return;
+
+if(selectedNum === n){
+
+selectedNum = null;
+lastCalledNum = null;
+
+if(selectTimer){
+clearTimeout(selectTimer);
+selectTimer = null;
+}
+
+draw();
+return;
+
+}
+
+if(selectTimer){
+clearTimeout(selectTimer);
+selectTimer = null;
+}
+
+selectedNum = n;
+
+
+draw();
+
+selectTimer = setTimeout(()=>{
+
+p.forEach(x=>{
+if(x.n==n)x.m=1;
+});
+
+c.forEach(x=>{
+if(x.n==n)x.m=2;
+});
+
+totalCalls++;
+
+lastCalledNum = n;
+
+selectedNum = null;
+selectTimer = null;
+
+draw();
+
+playerTurn=false;
+
+if(bingo(c,2)){
+lose();
+return;
+}
+
+if(checkDraw()){
+return;
+}
+
+setTimeout(cpuMove,2500);
+
+},2000);
+
+}
+
+function cpuMove(){
+
+let n;
+
+if(cpuLevel==="HARD"){
+    n = cpuHardMove();
+}
+else if(cpuLevel==="NORMAL"){
+    n = cpuNormalMove();
+}
+else{
+    n = cpuEasyMove();
+}
+
+if(n==null)return;
+
+lastCalledNum=n;
+
+c.forEach(x=>{
+    if(x.n==n)x.m=1;
+});
+
+p.forEach(x=>{
+    if(x.n==n)x.m=2;
+});
+
+totalCalls++;
+draw();
+
+if(bingo(p,2)){
+    win();
+    return;
+}
+
+if(checkDraw()){
+    return;
+}
+
+playerTurn=true;
+}
+
+function win(){
+
+    gameOver = true;
+
+    result.textContent = "★ BINGO ★";
+result.style.color = "#FFD700";
+result.style.animation = "bingoFlash 0.6s ease-out";
+result.style.textShadow =
+"0 0 10px #FFD700, 0 0 20px #FFD700";
+
+    setTimeout(()=>{
+        result.textContent = "🏆 YOU WIN";
+        result.style.color = "#FFD700";
+        result.style.animation = "";
+    },2000);
+
+}
+
+function changeMode(mode){
+
+if(totalCalls > 0){
+    return;
+}
+
+viewMode = mode;
+updateButtons();
+restart();
+
+}
+
+function changeLevel(level){
+    if(totalCalls > 0){
+        return;
+    }
+
+    cpuLevel = level;
+
+    
+
+    updateButtons();
+}
+
+function updateButtons(){
+
+    const levels = ["easy","normal","hard"];
+
+    levels.forEach(level=>{
+        document.getElementById(level+"Btn")
+            .classList.remove("selected");
+
+        document.getElementById(level+"Btn")
+            .classList.add("notSelected");
+    });
+
+    document.getElementById(cpuLevel.toLowerCase()+"Btn")
+        .classList.remove("notSelected");
+
+    document.getElementById(cpuLevel.toLowerCase()+"Btn")
+        .classList.add("selected");
+
+
+    const modes = ["open","semi","blind"];
+
+    modes.forEach(mode=>{
+        document.getElementById(mode+"Btn")
+            .classList.remove("selected");
+
+        document.getElementById(mode+"Btn")
+            .classList.add("notSelected");
+    });
+
+    document.getElementById(viewMode.toLowerCase()+"Btn")
+        .classList.remove("notSelected");
+
+    document.getElementById(viewMode.toLowerCase()+"Btn")
+        .classList.add("selected");
+}
+
+
+function getAvailableNumbers(){
+    return p
+        .filter(x => x.m===0)
+        .map(x => x.n);
+}
+
+function cpuEasyMove(){
+    const av = getAvailableNumbers();
+
+    if(!av.length)return null;
+
+    return av[Math.floor(Math.random()*av.length)];
+}
+
+function cloneBoard(board){
+
+    return board.map(x=>({
+        n:x.n,
+        m:x.m
+    }));
+
+}
+
+function getCellValue(board,index){
+
+let score = 0;
+
+lines.forEach(line=>{
+
+if(!line.includes(index)) return;
+
+const red =
+line.filter(i=>board[i].m===2).length;
+
+const blue =
+line.filter(i=>board[i].m===1).length;
+
+if(blue > 0) return;
+
+score += 10;
+score += red * 25;
+
+});
+
+return score;
+
+}
+
+function cpuNormalMove(){
+
+const av = getAvailableNumbers();
+
+if(!av.length) return null;
+
+let bestNum = null;
+let bestScore = -999999;
+
+av.forEach(num=>{
+
+const index =
+c.findIndex(x=>x.n===num);
+
+let selfValue =
+getCellValue(c,index);
+
+let score = -selfValue;
+
+score +=
+Math.floor(Math.random()*20);
+
+if(score > bestScore){
+
+bestScore = score;
+bestNum = num;
+
+}
+
+});
+
+return bestNum;
+
+}
+
+function getVisiblePlayerCells(){
+
+const visible = [];
+
+hardVisibleIndexes.forEach(index=>{
+
+visible.push({
+num:p[index].n,
+index:index
+});
+
+});
+
+return visible;
+
+}
+
+function cpuHardMove(){
+
+const av = getAvailableNumbers();
+
+if(!av.length) return null;
+
+let bestNum = null;
+let bestScore = -999999;
+
+av.forEach(num=>{
+
+const cpuIndex =
+c.findIndex(
+x=>x.n===num
+);
+
+let selfValue =
+getCellValue(c,cpuIndex);
+
+let blockValue = 0;
+
+const visible =
+getVisiblePlayerCells();
+
+visible.forEach(v=>{
+
+    if(num === v.num){
+        blockValue += 100;
+    }
+
+    lines.forEach(line=>{
+
+        if(line.includes(v.index)){
+
+            const reds =
+            line.filter(
+                i=>p[i].m===2
+            ).length;
+
+            if(reds >= 2){
+                blockValue += 20;
+            }
+
+            if(reds >= 3){
+                blockValue += 50;
+            }
+
+        }
+
+    });
+
+});
+const score =
+(-selfValue) +
+blockValue;
+
+if(score > bestScore){
+
+bestScore = score;
+bestNum = num;
+
+}
+
+});
+
+return bestNum;
+
+}
+
+function showModeHelp(){
+
+    document.getElementById("modeHelpPopup")
+        .style.display = "flex";
+
+}
+
+function closeModeHelp(){
+
+    document.getElementById("modeHelpPopup")
+        .style.display = "none";
+
+}
+
+init();
+
+
+
+</script>
+
+</body>
+</html>
