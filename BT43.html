@@ -1118,8 +1118,13 @@ guestReady:false,
 hostResumeReady:false,
 guestResumeReady:false,
 
+// ★ 双方の通信再開確認
+hostResumeConfirmed:false,
+guestResumeConfirmed:false,
+
 // ★ 通信停止状態の共有
 resumePauseActive:false,
+
 
 currentTurn:"HOST",
 lastCall:0,
@@ -1179,17 +1184,104 @@ if(resumePending){
         "GUEST=", data.guestResumeReady
     );
 
-    if(
-        data.hostResumeReady === true &&
-        data.guestResumeReady === true
-    ){
-        console.log(
-            "★ 双方復帰READY成立 ★"
+   if(
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    data.resumePauseActive === true
+){
+    console.log(
+        "★ 双方復帰READY成立 ★"
+    );
+
+    // ★ HOSTが通信停止解除を通知
+    await updateDoc(roomRef,{
+        resumePauseActive:false
+    });
+
+    console.log(
+        "★ HOST 通信停止解除を共有 ★"
+    );
+}
+}
+// ★ HOST 通信再開処理
+if(
+    resumePending &&
+    data.resumePauseActive === false &&
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    connectionWarningTime === null
+){
+  
+  console.log("★ HOST 通信再開 ★");
+
+// ★ HOSTの再開確認をFirestoreに記録
+try{
+    await updateDoc(roomRef,{
+        hostResumeConfirmed:true
+    });
+
+    console.log("★ HOST 再開確認送信完了 ★");
+
+}catch(e){
+    console.error("HOST 再開確認送信失敗",e);
+    return;
+}
+
+// ★ READY待機状態を解除
+resumePending = false;
+
+    // ★ READYボタンを非表示
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "none";
+        resumeBtn.disabled = false;
+        resumeBtn.innerText = "🟢 READY TO RESUME";
+    }
+
+    // ★ 通信状態表示を復帰
+    document.getElementById(
+        "orderLabel"
+    ).innerText = "🟢 Connected";
+
+    document.getElementById(
+        "orderLabel"
+    ).style.color = "#00ff66";
+
+    console.log("★ HOST READY待機解除完了 ★");
+}
+
+// ★ HOST 双方の通信再開完了を確認
+if(
+    data.hostResumeConfirmed === true &&
+    data.guestResumeConfirmed === true &&
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    data.resumePauseActive === false
+){
+    console.log("★ 双方の通信再開確認完了 ★");
+
+    // ★ 次回の通信切断に備えてREADYを初期化
+    try{
+        await updateDoc(roomRef,{
+            hostResumeReady:false,
+            guestResumeReady:false,
+            hostResumeConfirmed:false,
+            guestResumeConfirmed:false
+        });
+
+        console.log("★ 復帰READY初期化完了 ★");
+
+    }catch(e){
+        console.error(
+            "復帰READY初期化失敗",
+            e
         );
     }
 }
 
-// ★ 共有された通信停止状態を受信
+// ★ HOST 共有された通信停止状態を受信
 if(
     data.resumePauseActive === true &&
     !resumePending &&
@@ -1197,7 +1289,6 @@ if(
 ){
     resumePending = true;
 
-    // ★ ターンタイマー停止
     clearInterval(turnTimer);
     turnTimer = null;
 
@@ -1212,20 +1303,19 @@ if(
     console.log(
         "★ HOST 通信停止通知を受信 ★"
     );
-// ★ 復帰READYボタンを表示
-const resumeBtn =
-    document.getElementById("resumeReadyBtn");
 
-if(resumeBtn){
-    resumeBtn.style.display = "block";
-}
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "block";
+    }
 }
 
 // ★ 双方の初回コール完了を確認
 bothFirstCallsDone =
     data.hostFirstCallDone === true &&
     data.guestFirstCallDone === true;
-
 
 // ★ HOST側 相手のHeartbeatを記録
 latestEnemyHeartbeat =
@@ -2404,6 +2494,54 @@ if(resumePending){
     }
 }
 
+// ★ GUEST 通信再開処理
+if(
+    resumePending &&
+    data.resumePauseActive === false &&
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    connectionWarningTime === null
+){
+    console.log("★ GUEST 通信再開 ★");
+
+// ★ GUESTの再開確認をFirestoreに記録
+try{
+    await updateDoc(roomRef,{
+        guestResumeConfirmed:true
+    });
+
+    console.log("★ GUEST 再開確認送信完了 ★");
+
+}catch(e){
+    console.error("GUEST 再開確認送信失敗",e);
+    return;
+}
+
+// ★ READY待機状態を解除
+resumePending = false;
+
+    // ★ READYボタンを非表示
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "none";
+        resumeBtn.disabled = false;
+        resumeBtn.innerText = "🟢 READY TO RESUME";
+    }
+
+    // ★ 通信状態表示を復帰
+document.getElementById(
+    "orderLabel"
+).innerText = "🟢 Connected";
+
+document.getElementById(
+    "orderLabel"
+).style.color = "#00ff66";
+
+console.log("★ GUEST READY待機解除完了 ★");
+}
+
 // ★ 共有された通信停止状態を受信
 if(
     data.resumePauseActive === true &&
@@ -2412,7 +2550,6 @@ if(
 ){
     resumePending = true;
 
-    // ★ ターンタイマー停止
     clearInterval(turnTimer);
     turnTimer = null;
 
@@ -2428,15 +2565,14 @@ if(
         "★ GUEST 通信停止通知を受信 ★"
     );
 
-// ★ 復帰READYボタンを表示
-const resumeBtn =
-    document.getElementById("resumeReadyBtn");
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
 
-if(resumeBtn){
-    resumeBtn.style.display = "block";
+    if(resumeBtn){
+        resumeBtn.style.display = "block";
+    }
 }
 
-}
 
 // ★ GUEST側 相手のHeartbeatを記録
 latestEnemyHeartbeat =
