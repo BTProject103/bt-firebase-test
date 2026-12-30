@@ -5437,5 +5437,18 @@ document.getElementById(
 
 </script>
 
+<!-- ★ QUICK MATCH 通知用 Service Worker登録 -->
+<script>
+if ("serviceWorker" in navigator) {
+    navigator.serviceWorker.register("./sw.js")
+        .then(reg => {
+            console.log("BT Service Worker登録成功", reg);
+        })
+        .catch(error => {
+            console.error("BT Service Worker登録失敗", error);
+        });
+}
+</script>
+
 </body>
 </html>
