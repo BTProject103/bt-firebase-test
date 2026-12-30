@@ -2101,6 +2101,28 @@ data.playerCount >= 2 &&
 
  opponentJoined = true;
 
+// ★ QUICK MATCH GUEST入室通知
+if(
+    data.matchType === "QUICK" &&
+    Notification.permission === "granted"
+){
+    const joinNotice = new Notification(
+        "BINGO TACTICS",
+        {
+            body: "対戦相手が入室しました！"
+        }
+    );
+
+    joinNotice.onclick = function(){
+        window.focus();
+        joinNotice.close();
+    };
+
+    console.log(
+        "★ QUICK MATCH 入室通知送信 ★"
+    );
+}
+
     const guestLabel =
     document.getElementById(
     "guestLabel"
