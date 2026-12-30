@@ -563,6 +563,16 @@ style="display:none;">
 </button>
 <br><br>
 
+<!-- ★ iPhone通知表示テスト -->
+<button
+  class="subBtn"
+  style="background:#009688;color:white;"
+  onclick="testQuickNotification()"
+>
+  🔔 テスト通知を送る
+</button>
+<br><br>
+
 <div id="quickRoomList">
 
   <p style="color:#aaa;">
@@ -1264,6 +1274,28 @@ async function enableQuickNotification(){
 
     }catch(error){
         console.error("通知許可エラー", error);
+    }
+}
+
+// ★ iPhone通知表示テスト
+async function testQuickNotification(){
+
+    try{
+        const registration =
+            await navigator.serviceWorker.ready;
+
+        await registration.showNotification(
+            "BINGO TACTICS",
+            {
+                body: "iPhone通知テスト成功！"
+            }
+        );
+
+        console.log("テスト通知送信成功");
+
+    }catch(error){
+        console.error("通知テスト失敗", error);
+        alert("通知テスト失敗：" + error.message);
     }
 }
 
