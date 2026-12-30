@@ -1,0 +1,5419 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>BINGO TACTICS Ver4.3</title>
+
+<style>
+body{
+    margin:0;
+    background:#1c1c1c;
+    color:white;
+    font-family:Arial,sans-serif;
+    text-align:center;
+}
+
+#helpText{
+    font-size:20px;
+    line-height:1.6;
+}
+
+.screen{
+    padding:20px;
+}
+
+.mainBtn{
+    width:200px;
+    padding:15px;
+    margin:10px;
+    font-size:20px;
+    border:none;
+    border-radius:10px;
+    cursor:pointer;
+    color:white;
+}
+
+.quickBtn{
+    background:#2196F3;
+}
+
+.privateBtn{
+    background:#4CAF50;
+}
+
+.cpuBtn{
+    background:#9C27B0;
+    color:white;
+}
+
+.helpBtn{
+    width:55px;
+    height:55px;
+
+    border:3px solid white;
+    border-radius:50%;
+
+    background:#ff3333;
+    color:white;
+
+    font-size:30px;
+    font-weight:bold;
+
+    cursor:pointer;
+
+    box-shadow:0 0 20px #ff3333;
+}
+
+.subBtn{
+    width:220px;
+    padding:12px;
+
+    border:none;
+    border-radius:10px;
+
+    margin:10px;
+
+    font-size:18px;
+
+    cursor:pointer;
+}
+
+.createBtn{
+    background:#00BCD4;
+    color:white;
+}
+
+.joinBtn{
+    background:#FF9800;
+    color:white;
+}
+
+.ruleBtn{
+
+    width:260px;
+
+    height:55px;
+
+    border-radius:30px;
+
+    background:#ff9800;
+
+    color:white;
+
+    font-size:20px;
+
+    font-weight:bold;
+
+}
+.backBtn{
+    padding:10px 20px;
+
+    background:#666;
+    color:white;
+
+    border:none;
+    border-radius:10px;
+
+    cursor:pointer;
+}
+
+#backBtn{
+    margin-top:10px;
+    background:#444;
+    color:white;
+    border:none;
+    border-radius:10px;
+    padding:12px 24px;
+    font-size:18px;
+    font-weight:bold;
+    cursor:pointer;
+}
+
+#backBtn:hover{
+    background:#222;
+}
+
+.card{
+    background:#2a2a2a;
+
+    width:320px;
+
+    margin:15px auto;
+
+    padding:15px;
+
+    border-radius:15px;
+}
+
+.roomCard{
+
+    background:#333;
+
+    width:320px;
+
+    margin:12px auto;
+
+    padding:15px;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    border:2px solid #666;
+}
+
+.roomCard:hover{
+
+    border:2px solid #2196F3;
+}
+
+.roomNo{
+
+    font-size:30px;
+
+    color:#FFD700;
+
+    font-weight:bold;
+}
+
+.startBtn{
+
+    width:240px;
+
+    padding:15px;
+
+    font-size:22px;
+
+    border:none;
+    border-radius:10px;
+
+    background:red;
+    color:white;
+
+    cursor:pointer;
+}
+
+.popup{
+
+    display:none;
+
+    position:fixed;
+
+    top:50%;
+    left:50%;
+
+    transform:translate(-50%,-50%);
+
+    background:#2a2a2a;
+
+    border:2px solid white;
+
+    border-radius:15px;
+
+    width:300px;
+
+    padding:20px;
+
+    z-index:1000;
+}
+
+.overlay{
+
+    display:none;
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:100%;
+
+    background:rgba(0,0,0,0.7);
+
+    z-index:999;
+}
+
+input{
+
+    padding:10px;
+
+    width:180px;
+
+    font-size:20px;
+
+    text-align:center;
+}
+#board{
+    width:340px;
+    max-width:95%;
+    margin:auto;
+    display:grid;
+    grid-template-columns:repeat(5,minmax(0,1fr));
+    gap:3px;
+    justify-content:center;
+}
+
+.cell{
+    width:65px;
+    height:65px;
+    border:2px solid #444;
+    border-radius:8px;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background:white;
+
+    color:black;
+
+    font-size:24px;
+    font-weight:bold;
+    cursor:pointer;
+    user-select:none;
+}
+
+.self{
+    background:#4d94ff;
+    color:white;
+}
+
+.self-pending{
+background:#b3d1ff;
+color:white;
+}
+
+.enemy{
+
+background:#ff6666;
+color:white;
+}
+
+#resultMessage{
+position:fixed;
+top:50%;
+left:50%;
+transform:translate(-50%,-50%);
+font-size:100px;
+font-weight:bold;
+color:gold;
+text-shadow:
+-3px -3px 0 #cc0000,
+3px -3px 0 #cc0000,
+-3px 3px 0 #cc0000,
+3px 3px 0 #cc0000;
+z-index:9999;
+pointer-events:none;
+}
+
+@keyframes joinFlash{
+0%{
+opacity:1;
+transform:scale(1);
+}
+50%{
+opacity:0.5;
+transform:scale(1.15);
+}
+100%{
+opacity:1;
+transform:scale(1);
+}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- TITLE SCREEN -->
+
+
+
+<div
+id="titleScreen"
+class="screen"
+>
+
+<!-- ★ ニックネーム入力欄 -->
+<div style="margin:20px 0;">
+
+<label for="nicknameInput">
+キミの名前は？
+</label>
+
+<br><br>
+
+<input
+id="nicknameInput"
+type="text"
+maxlength="12"
+placeholder="ニックネームを入力"
+>
+
+</div>
+
+<img
+ id="titleLogo"
+ src="jpeg.png"
+ alt="BINGO TACTICS"
+ style="
+ width:500px;
+ max-width:96%;
+ margin-top:0;
+ ">
+
+<p
+style="
+font-size:16px;
+line-height:1.2;
+margin-top:5px;
+"
+>
+
+相手の一手を読む<br>
+戦略ビンゴゲーム
+</p>
+
+<br><br>
+
+<button
+class="mainBtn quickBtn"
+onclick="showBasicTop()"
+>
+BASIC MODE
+</button>
+
+<br>
+
+<p>
+赤ライン完成で勝利
+</p>
+
+<br><br>
+
+<button
+class="mainBtn privateBtn"
+onclick="showTacticalTop()"
+>
+TACTICAL MODE
+</button>
+
+<p
+id="tacticalStatus"
+style="
+font-size:28px;
+margin-top:10px;
+"
+>
+
+🔒 LOCKED
+
+</p>
+
+<br>
+
+<!-- ★ タイトル画面 RULE BOOK -->
+<br>
+
+<button
+class="mainBtn"
+style="
+background:#ff9800;
+width:240px;
+font-weight:bold;
+"
+onclick="openRuleBook()"
+>
+📖 RULE BOOK
+</button>
+
+<br>
+
+<p style="color:#aaa;">
+Version 4.3
+</p>
+
+</div>
+
+<!-- TOP MENU -->
+
+<div
+id="menuScreen"
+class="screen"
+style="display:none;"
+>
+
+<h1>BINGO TACTICS</h1>
+
+<h3 id="modeLabel">
+MODE : BASIC
+</h3>
+
+
+<div>
+
+<button
+class="mainBtn quickBtn"
+onclick="showQuickMatch()">
+
+QUICK MATCH
+
+
+</button>
+
+<button
+class="helpBtn"
+onclick="showHelp('quick')">
+
+?
+
+</button>
+
+</div>
+
+<div>
+
+<button
+class="mainBtn privateBtn"
+onclick="showPrivateMatch()">
+
+PRIVATE MATCH
+
+</button>
+
+<button
+class="helpBtn"
+onclick="showHelp('private')">
+
+?
+
+</button>
+
+<div>
+
+<div>
+
+<button
+class="mainBtn cpuBtn"
+onclick="startCpuMode()">
+
+VS CPU
+
+</button>
+
+<button
+class="helpBtn"
+onclick="showHelp('cpu')">
+
+?
+
+</button>
+
+</div>
+
+<br>
+
+<div>
+
+<button
+class="mainBtn ruleBtn"
+onclick="showHelp('rule')">
+
+📖 RULE
+
+</button>
+
+</div>
+
+<br>
+
+<button
+class="backBtn"
+onclick="showTitle()">
+
+TITLE
+
+</button>
+
+</div>
+
+</div>
+
+</div>
+
+<!-- QUICK MATCH -->
+
+<div
+id="quickScreen"
+class="screen"
+style="display:none;">
+
+<h2>QUICK MATCH</h2>
+
+<!-- ★ QUICK MATCH 通知許可ボタン -->
+<button
+  id="quickNotifyBtn"
+  class="subBtn"
+  style="background:#673AB7;color:white;"
+  onclick="enableQuickNotification()"
+>
+  🔔 通知を有効にする
+</button>
+<br><br>
+
+<div id="quickRoomList">
+
+  <p style="color:#aaa;">
+    公開ルームを検索中...
+  </p>
+
+</div>
+
+
+<button
+class="subBtn createBtn"
+onclick="createQuickRoom()">
+
+CREATE ROOM
+
+</button>
+
+<br>
+
+<button
+class="backBtn"
+onclick="showMenu()">
+
+BACK
+
+</button>
+
+</div>
+
+<!-- PRIVATE MATCH -->
+
+<div
+id="privateScreen"
+class="screen"
+style="display:none;">
+
+<h2>PRIVATE MATCH</h2>
+
+<button
+class="subBtn createBtn"
+onclick="createPrivateRoom()">
+
+CREATE ROOM
+
+</button>
+
+<br><br>
+
+Room Number
+
+<br><br>
+
+<input
+id="privateRoomInput"
+placeholder="1234">
+
+<br><br>
+
+<button
+class="subBtn joinBtn"
+onclick="joinPrivateRoom()">
+
+JOIN
+
+</button>
+
+<br><br>
+
+<button
+class="backBtn"
+onclick="showMenu()">
+
+BACK
+
+</button>
+
+</div>
+
+<!-- WAIT ROOM -->
+
+<div
+id="gameScreen"
+class="screen"
+style="display:none;"
+>
+<h1>GAME START</h1>
+
+<!-- ★ 対戦プレイヤー表示 -->
+<div
+id="versusLabel"
+style="
+font-size:24px;
+font-weight:bold;
+margin:15px 0;
+color:white;
+"
+>
+<span
+id="hostNameGame"
+style="color:#4da6ff;"
+>
+PLAYER 1
+</span>
+
+
+<span style="color:gold; margin:0 10px;">
+VS
+</span>
+
+<span
+id="guestNameGame"
+style="color:#ff9933;"
+>
+PLAYER 2
+</span>
+
+</div>
+
+<h2 id="orderLabel"></h2>
+<h2 id="turnLabelGame"></h2>
+<div
+id="turnTimer"
+style="
+font-size:40px;
+font-weight:bold;
+color:#ff4444;
+display:none;
+margin:10px 0;
+"
+>
+⏰ 10
+
+</div>
+
+<h3 id="gameModeLabel"></h3>
+
+<div id="resultMessage"></div>
+
+<div id="board"></div>
+
+<br><br>
+
+<button
+id="resetBtn"
+class="backBtn">
+RESET
+</button>
+
+
+<p id="resetStatus" style="display:none;">
+HOST RESET ❌<br>
+GUEST RESET ❌
+</p>
+
+<div id="rematchBox" style="display:none;">
+
+<h2>もう一戦？</h2>
+
+<button id="yesBtn">
+〇 YES
+</button>
+
+<button id="noBtn">
+✕ NO
+</button>
+
+</div>
+
+</div>
+
+<div
+id="waitScreen"
+class="screen"
+style="display:none;">
+
+<h2 id="waitTitle"></h2>
+
+<div class="card">
+
+<p>ROOM NUMBER</p>
+
+<div
+class="roomNo"
+id="waitRoomNo">
+
+0000
+
+</div>
+
+<hr>
+
+<h3>HOST</h3>
+<p id="hostLabel">
+Shoshi
+</p>
+
+<hr>
+
+<h3>GUEST</h3>
+<p id="guestLabel">
+Waiting...
+</p>
+
+<hr>
+<h3>HOST READY</h3>
+<p id="hostReadyLabel">
+NO
+</p>
+
+<hr>
+<h3>GUEST READY</h3>
+<p id="guestReadyLabel">
+NO
+</p>
+
+<hr>
+
+<h3>CONNECTION</h3>
+<p id="readyStatus">
+🟡 相手待機中
+</p>
+
+<hr>
+
+
+<h3 id="roleLabel"></h3>
+
+<p id="turnLabel"></p>
+
+</div>
+
+<button
+class="startBtn"
+onclick="readyUp()">
+
+READY
+
+</button>
+
+<br><br>
+
+<button
+class="backBtn"
+onclick="leaveWaitRoom()">
+BACK
+</button>
+
+</div>
+
+<!-- HELP -->
+
+<div
+id="overlay"
+class="overlay"
+onclick="closeHelp()">
+</div>
+
+<div
+id="helpPopup"
+class="popup">
+
+<h2 id="helpTitle"></h2>
+
+<p id="helpText"></p>
+
+<br>
+
+<button
+class="backBtn"
+onclick="closeHelp()">
+
+CLOSE
+
+</button>
+
+</div>
+
+<script type="module">
+
+import { initializeApp }
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+
+import {
+getFirestore,
+doc,
+getDoc,
+collection,
+getDocs,
+setDoc,
+updateDoc,
+onSnapshot,
+arrayUnion,
+runTransaction
+}
+from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+const firebaseConfig = {
+apiKey: "AIzaSyAfLxgAzWA8ozZOJJHRS795H4u5aBwXE9c",
+authDomain: "bt-mobile-f126a.firebaseapp.com",
+projectId: "bt-mobile-f126a",
+storageBucket: "bt-mobile-f126a.firebasestorage.app",
+messagingSenderId: "779653776766",
+appId: "1:779653776766:web:230aac9341a4b9bc229f2f",
+measurementId: "G-QTSHMQK53V"
+};
+
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+window.db = db;
+window.doc = doc;
+window.getDoc = getDoc;
+window.collection = collection;
+window.getDocs = getDocs;
+window.setDoc = setDoc;
+window.updateDoc = updateDoc;
+window.onSnapshot = onSnapshot;
+window.arrayUnion = arrayUnion;
+window.runTransaction = runTransaction;
+
+console.log("Firebase OK");
+
+</script>
+
+<script>
+
+let roomId = "";
+let roomRef = null;
+let playerId = "";
+let isHost = false;
+
+// ★ ニックネーム保存機能
+const nicknameInput =
+    document.getElementById("nicknameInput");
+
+// 前回保存した名前を読み込む
+nicknameInput.value =
+    localStorage.getItem("btNickname") || "";
+
+// 入力が変わったら自動保存
+nicknameInput.addEventListener("input", function(){
+
+    const nickname = this.value.trim();
+
+    localStorage.setItem(
+        "btNickname",
+        nickname
+    );
+
+});
+
+let pendingIndex = null;
+let pendingTimer = null;
+let opponentJoined = false;
+let gameStartedFlag = false;
+let cells = [];
+let states = [];
+let lastCalledCell = null;
+let gameEnded = false;
+let winTimer = null; 
+let resetTimer = null;
+let rematchAnnounced = false;
+let rematchTimer = null;
+//let drawShown = false;
+let drawTimer = null;
+let drawAnimationPlayed = false;
+let turnTimer = null;
+let turnTimeLeft = 60;
+let connectionLost = false;
+let localConnectionInterrupted = false;
+
+const GAME_MODES = {
+    BASIC:"BASIC",
+    TACTICAL:"TACTICAL"
+};
+
+let gameMode = GAME_MODES.BASIC;
+
+function isBasicMode(){
+    return gameMode === GAME_MODES.BASIC;
+}
+
+function isTacticalMode(){
+    return gameMode === GAME_MODES.TACTICAL;
+}
+
+function setGameMode(mode){
+
+    gameMode = mode;
+
+    document.getElementById(
+        "modeLabel"
+    ).innerText =
+    "MODE : " + gameMode;
+
+    if(gameMode === GAME_MODES.BASIC){
+
+        document.body.style.background =
+        "#1c1c1c";
+
+    }else{
+
+        document.body.style.background =
+        "#143d24";
+
+    }
+
+    console.log(
+        "GAME MODE =",
+        gameMode
+    );
+}
+
+function getGameModeName(){
+    return gameMode;
+}
+
+// ★ 対戦画面のニックネーム表示
+function updateVersusNames(data){
+
+    document.getElementById(
+        "hostNameGame"
+    ).innerText =
+        data.hostNickname || "PLAYER 1";
+
+    document.getElementById(
+        "guestNameGame"
+    ).innerText =
+        data.guestNickname || "PLAYER 2";
+
+}
+
+async function readyUp(){
+
+    console.log("READY押下");
+
+    if(isHost){
+
+        await updateDoc(roomRef,{
+            hostReady:true
+ 
+        });
+
+    }else{
+
+        await updateDoc(roomRef,{
+            guestReady:true,
+
+        });
+
+    }
+
+}
+
+function hideAll(){
+
+document.getElementById("titleScreen").style.display="none";
+document.getElementById("menuScreen").style.display="none";
+document.getElementById("quickScreen").style.display="none";
+document.getElementById("privateScreen").style.display="none";
+document.getElementById("waitScreen").style.display="none";
+document.getElementById("gameScreen").style.display="none";
+
+}
+
+async function leaveWaitRoom(){
+
+    // QUICK MATCHのHOSTだけ公開解除
+    if(
+        isHost &&
+        roomRef
+    ){
+
+        const snap = await getDoc(roomRef);
+
+        if(
+            snap.exists() &&
+            snap.data().matchType === "QUICK"
+        ){
+
+            await updateDoc(roomRef,{
+                isPublic:false
+            });
+
+            console.log(
+                "QUICK ROOM 公開終了",
+                roomId
+            );
+
+        }
+
+    }
+
+    // Firestore監視を解除
+    if(window.unsubscribeRoom){
+        window.unsubscribeRoom();
+        window.unsubscribeRoom = null;
+    }
+
+    showMenu();
+
+}
+
+function showMenu(){
+
+hideAll();
+
+document.getElementById("menuScreen").style.display="block";
+
+}
+
+
+// ★ TACTICAL MODE解放状態を読み込む
+let tacticalUnlocked =
+    localStorage.getItem("btTacticalUnlocked") === "true";
+
+// ★ タイトル画面の解放状態を表示
+const tacticalStatus =
+    document.getElementById("tacticalStatus");
+
+tacticalStatus.innerText =
+    tacticalUnlocked
+    ? "✅ UNLOCKED"
+    : "🔒 LOCKED";
+
+function showBasicTop(){
+
+    setGameMode(GAME_MODES.BASIC);
+
+    hideAll();
+
+    document.getElementById(
+        "menuScreen"
+    ).style.display = "block";
+
+}
+
+// ★ 切断側45秒カウントダウン（表示テスト用）
+let localDisconnectTimer = null;
+
+function stopLocalDisconnectTimer(){
+    clearInterval(localDisconnectTimer);
+    localDisconnectTimer = null;
+
+    const display =
+        document.getElementById("localDisconnectDisplay");
+
+    if(display){
+        display.remove();
+    }
+}
+
+// ★ 自分自身の通信切断を検知
+window.addEventListener("offline", () => {
+
+    if(!gameStartedFlag || gameEnded) return;
+
+    localConnectionInterrupted = true;
+
+    console.log("★ 自分の通信切断を検知 ★");
+
+   // ★ 切断側のターンタイマーを一時停止
+clearInterval(turnTimer);
+turnTimer = null;
+
+    stopLocalDisconnectTimer();
+
+    const display = document.createElement("div");
+    display.id = "localDisconnectDisplay";
+    display.style.color = "#ff4444";
+    display.style.fontSize = "26px";
+    display.style.fontWeight = "bold";
+    display.style.margin = "15px";
+
+    document.getElementById("board")
+    .insertAdjacentElement("beforebegin", display);
+
+    // ★ 復帰期限を共有するための準備
+const disconnectStartTime = Date.now();
+const deadline = disconnectStartTime + 45000;
+
+   console.log(
+    "★ 切断側45秒計測開始 ★",
+    "開始時刻=", deadline - 45000,
+    "終了予定=", deadline
+);
+
+    function updateCountdown(){
+
+        const remaining = Math.max(
+            0,
+            Math.ceil((deadline - Date.now()) / 1000)
+        );
+
+        display.innerText =
+    "⚠ CONNECTION LOST\n復帰制限時間： " +
+    remaining + " 秒\n未復帰の場合は敗北";
+
+        if(remaining === 0){
+            clearInterval(localDisconnectTimer);
+            localDisconnectTimer = null;
+        }
+    }
+
+    updateCountdown();
+
+    localDisconnectTimer =
+        setInterval(updateCountdown, 250);
+
+});
+
+// ★ 自分自身の通信回復を検知
+
+window.addEventListener("online", () => {
+    console.log("★ 自分の通信回復を検知 ★");
+    stopLocalDisconnectTimer();
+
+    console.log("★ 自分の切断履歴 ★",
+        localConnectionInterrupted
+    );
+});
+
+function showTitle(){
+
+    // タイトル画面の背景を黒に戻す
+    document.body.style.background = "#1c1c1c";
+
+   // ★ 初回起動時の背景を黒に設定
+document.body.style.background = "#1c1c1c";
+document.body.style.color = "white";
+
+hideAll();
+
+document.getElementById(
+    "titleScreen"
+).style.display = "block";
+}
+
+function showTacticalTop(){
+
+/*
+    if(!tacticalUnlocked){
+
+        alert(
+            "TACTICAL MODE\n\n" +
+            "HARD CPU\n" +
+            "(SEMI-BLIND / BLIND)\n" +
+            "5勝で解放"
+        );
+
+        return;
+    }
+*/
+    setGameMode(GAME_MODES.TACTICAL);
+
+    hideAll();
+
+    document.getElementById(
+        "menuScreen"
+    ).style.display = "block";
+
+    document.getElementById(
+        "modeLabel"
+    ).innerText =
+    "MODE : TACTICAL";
+
+}
+
+function startCpuMode(){
+    window.location.href = "BT_CPU.html";
+}
+
+
+
+function showPrivateMatch(){
+
+hideAll();
+
+document.getElementById("privateScreen").style.display="block";
+
+}
+
+// ★ QUICK MATCH 通知許可
+async function enableQuickNotification(){
+
+    if(!("Notification" in window)){
+        alert("このブラウザは通知に対応していません");
+        return;
+    }
+
+    try{
+        const permission =
+            await Notification.requestPermission();
+
+        if(permission === "granted"){
+            alert("通知が有効になりました！");
+        }else{
+            alert("通知が許可されませんでした");
+        }
+
+    }catch(error){
+        console.error("通知許可エラー", error);
+    }
+}
+
+async function showQuickMatch(){
+
+  hideAll();
+
+  document.getElementById("quickScreen").style.display =
+    "block";
+
+  console.log("QUICK ROOM 検索開始");
+
+  try{
+
+    const roomsRef = collection(db, "rooms");
+
+    const snapshot = await getDocs(roomsRef);
+
+   const roomList = document.getElementById("quickRoomList");
+   roomList.innerHTML = "";
+
+    let count = 0;
+
+    snapshot.forEach((roomDoc)=>{
+
+      const data = roomDoc.data();
+
+     // ★ ルーム作成からの経過時間
+const roomAge =
+    Date.now() - Number(data.createdAt || 0);
+
+// ★ 公開ルームの表示条件
+if(
+    data.isPublic === true &&
+    data.matchType === "QUICK" &&
+    data.gameMode === gameMode &&
+    data.playerCount === 1 &&
+    roomAge < 10 * 60 * 1000
+){
+
+        console.log(
+          "公開ルーム発見",
+          roomDoc.id,
+          data.hostNickname
+        );
+
+const card = document.createElement("div");
+
+card.className = "roomCard";
+
+card.innerHTML =
+    '<div class="roomNo">' +
+    roomDoc.id +
+    '</div>' +
+    'HOST : ' +
+    (data.hostNickname || "PLAYER") +
+    '<br>Waiting...';
+
+card.onclick = async function(){
+
+// ★ 自分のルームへの参加を禁止
+if(
+    sessionStorage.getItem("myQuickRoom") === roomDoc.id
+){
+    alert("自分が作成したルームには参加できません");
+    return;
+}
+
+// ★ 参加直前に最新のルーム状態を確認
+const latestSnap = await getDoc(
+    doc(db, "rooms", roomDoc.id)
+);
+
+if(!latestSnap.exists()){
+    alert("このルームは存在しません");
+    return;
+}
+
+const latestData = latestSnap.data();
+
+// ★ QUICK MATCH参加条件を再確認
+const roomAge =
+    Date.now() - Number(latestData.createdAt || 0);
+
+if(
+    latestData.isPublic !== true ||
+    latestData.matchType !== "QUICK" ||
+    latestData.gameMode !== gameMode ||
+    latestData.playerCount !== 1 ||
+    roomAge >= 10 * 60 * 1000
+){
+    alert(
+        "このルームは募集を終了しました。\n" +
+        "別のルームを選んでください。"
+    );
+
+    showQuickMatch();
+    return;
+}
+
+    console.log(
+        "QUICK ROOM 参加開始",
+        roomDoc.id
+    );
+
+    // PRIVATE MATCHの入力欄に番号を設定
+    document.getElementById(
+        "privateRoomInput"
+    ).value = roomDoc.id;
+
+    // 既存の通信参加処理を利用
+    await joinPrivateRoom();
+
+    // 待機画面のタイトルを変更
+    if(
+        document.getElementById(
+            "waitScreen"
+        ).style.display === "block"
+    ){
+        document.getElementById(
+            "waitTitle"
+        ).innerText = "QUICK MATCH";
+    }
+
+};
+
+
+roomList.appendChild(card);
+
+        count++;
+
+      }
+
+    });
+
+    console.log("公開ルーム数 =", count);
+
+  }catch(error){
+
+    console.error("公開ルーム取得エラー", error);
+
+  }
+
+}
+
+function generateRoomNo(){
+
+return Math.floor(1000 + Math.random()*9000);
+
+}
+
+function openWaitRoom(roomNo,isHost){
+
+// ★ 新しいルームのREADY表示を初期化
+document.getElementById(
+    "hostReadyLabel"
+).innerText = "NOT READY";
+
+document.getElementById(
+    "guestReadyLabel"
+).innerText = "NOT READY";
+
+hideAll();
+
+document.getElementById("waitScreen").style.display="block";
+
+document.getElementById("waitRoomNo").innerText=roomNo;
+
+if(isHost){
+
+/*
+document.getElementById("roleLabel").innerText=
+"YOU ARE HOST";
+
+document.getElementById("turnLabel").innerText=
+"FIRST PLAYER";
+*/
+
+document.getElementById("guestLabel").innerText=
+"Waiting...";
+
+}else{
+
+/*
+document.getElementById("roleLabel").innerText=
+"YOU ARE GUEST";
+
+document.getElementById("turnLabel").innerText=
+"SECOND PLAYER";
+*/
+document.getElementById("guestLabel").innerText=
+"Shoshi";
+
+}
+
+}
+
+async function createQuickRoom(){
+
+  // 既存の通信ルーム作成
+  await createPrivateRoom();
+
+// ★ 自分が作成したQUICK ROOMを記録
+sessionStorage.setItem("myQuickRoom", roomId);
+
+  // QUICK MATCHとして公開登録
+  await updateDoc(roomRef,{
+
+    matchType:"QUICK",
+    isPublic:true,
+    createdAt:Date.now()
+
+  });
+
+  // 待機画面のタイトル変更
+  document.getElementById("waitTitle").innerText =
+    "QUICK MATCH";
+
+// ★ QUICK MATCH 10分後の募集終了
+const quickRoomRef = roomRef;
+
+setTimeout(async () => {
+
+    try {
+
+        const snap = await getDoc(quickRoomRef);
+
+        if(!snap.exists()) return;
+
+        const data = snap.data();
+
+        // QUICK MATCHで、まだ誰も入室していない場合のみ
+        if(
+            data.matchType === "QUICK" &&
+            data.isPublic === true &&
+            data.playerCount === 1 &&
+            data.gameStarted !== true &&
+            Date.now() - Number(data.createdAt || 0)
+                >= 10* 60 * 1000
+        ){
+
+            await updateDoc(quickRoomRef, {
+                isPublic:false
+            });
+
+            console.log(
+                "★ QUICK MATCH 10分経過：募集終了 ★"
+            );
+
+            alert(
+                "10分間参加者がいなかったため、\n" +
+                "ルームの募集を終了しました。"
+            );
+
+        }
+
+    }catch(error){
+
+        console.error(
+            "QUICK MATCH 募集終了エラー",
+            error
+        );
+
+    }
+
+},  10 * 60 * 1000);
+
+  console.log(
+    "QUICK ROOM 公開登録成功",
+    roomId
+  );
+
+}
+
+async function createPrivateRoom()
+{
+window.rematchNoAlertShown = false;
+
+gameStartedFlag = false;
+opponentJoined = false;
+
+console.log(db);
+console.log(doc);
+console.log(setDoc);
+
+roomId = generateRoomNo().toString();
+
+isHost = true;
+
+roomRef = doc(db,"rooms",roomId);
+
+await setDoc(roomRef,{
+host:"A",
+guest:"",
+
+// ★ HOSTのニックネーム
+hostNickname:
+    localStorage.getItem("btNickname") || "PLAYER 1",
+
+gameMode: gameMode,
+
+playerCount:1,
+hostReady:false,
+guestReady:false,
+
+// ★ 通信復帰専用READY
+hostResumeReady:false,
+guestResumeReady:false,
+
+// ★ 双方の通信再開確認
+hostResumeConfirmed:false,
+guestResumeConfirmed:false,
+
+// ★ 通信停止状態の共有
+resumePauseActive:false,
+
+// ★ 通信切断による敗北情報
+disconnectLoser:"",
+disconnectLossConfirmed:false,
+disconnectLossTime:0,
+
+currentTurn:"HOST",
+lastCall:0,
+lastCaller:"",
+
+
+currentTurn:"HOST",
+lastCall:0,
+lastCaller:"",
+
+// ★ 赤・青マス再現用のコール履歴
+hostCalls:[],
+guestCalls:[],
+
+hostFirstCallDone:false,
+guestFirstCallDone:false,
+winner:"",
+winReason:"",
+hostReset:false,
+guestReset:false,
+
+hostRematch:false,
+guestRematch:false,
+
+hostNo:false,
+guestNo:false,
+hostBlueWin:false,
+guestBlueWin:false,
+hostRedWin:false,
+guestRedWin:false,
+
+hostHeartbeat: Date.now(),
+guestHeartbeat: Date.now()
+
+});
+
+//alert("作成番号:"+roomId);
+
+document.getElementById("waitTitle").innerText =
+"PRIVATE MATCH";
+
+openWaitRoom(
+roomId,
+true
+);
+
+window.unsubscribeRoom =
+onSnapshot(roomRef,async (docSnap)=>{
+
+const data = docSnap.data();
+
+if(!data){
+    return;
+}
+
+// ★ VS表示更新（HOST）
+updateVersusNames(data);
+
+// ★ ニックネーム表示（HOST側）
+document.getElementById(
+    "hostLabel"
+).innerText =
+    data.hostNickname || "PLAYER 1";
+
+if(data.playerCount >= 2){
+
+    const guestLabel =
+        document.getElementById("guestLabel");
+
+    guestLabel.innerText =
+        data.guestNickname || "PLAYER 2";
+}
+
+
+// ★ 通信復帰READY状態確認
+if(resumePending){
+
+    console.log(
+        "RESUME READY STATUS",
+        "HOST=", data.hostResumeReady,
+        "GUEST=", data.guestResumeReady
+    );
+
+   if(
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    data.resumePauseActive === true
+){
+    console.log(
+        "★ 双方復帰READY成立 ★"
+    );
+
+    // ★ HOSTが通信停止解除を通知
+    await updateDoc(roomRef,{
+        resumePauseActive:false
+    });
+
+    console.log(
+        "★ HOST 通信停止解除を共有 ★"
+    );
+}
+}
+// ★ HOST 通信再開処理
+if(
+    resumePending &&
+    data.resumePauseActive === false &&
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    connectionWarningTime === null
+){
+  
+  console.log("★ HOST 通信再開 ★");
+
+// ★ HOSTの再開確認をFirestoreに記録
+try{
+    await updateDoc(roomRef,{
+        hostResumeConfirmed:true
+    });
+
+    console.log("★ HOST 再開確認送信完了 ★");
+
+}catch(e){
+    console.error("HOST 再開確認送信失敗",e);
+    return;
+}
+
+// ★ READY待機状態を解除
+resumePending = false;
+
+    // ★ READYボタンを非表示
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "none";
+        resumeBtn.disabled = false;
+        resumeBtn.innerText = "🟢 READY TO RESUME";
+    }
+
+    // ★ 通信状態表示を復帰
+    document.getElementById(
+        "orderLabel"
+    ).innerText = "🟢 Connected";
+
+    document.getElementById(
+        "orderLabel"
+    ).style.color = "#00ff66";
+
+    console.log("★ HOST READY待機解除完了 ★");
+}
+
+// ★ HOST 双方の通信再開完了を確認
+if(
+    data.hostResumeConfirmed === true &&
+    data.guestResumeConfirmed === true &&
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    data.resumePauseActive === false
+){
+    console.log("★ 双方の通信再開確認完了 ★");
+
+console.log("★ 復帰状態チェック ★", {
+    hostResumeReady: data.hostResumeReady,
+    guestResumeReady: data.guestResumeReady,
+    hostResumeConfirmed: data.hostResumeConfirmed,
+    guestResumeConfirmed: data.guestResumeConfirmed,
+    resumePauseActive: data.resumePauseActive,
+    resumePending: resumePending,
+    connectionWarningTime: connectionWarningTime,
+    connectionGraceExpired: connectionGraceExpired
+});
+
+    // ★ 次回の通信切断に備えてREADYを初期化
+    try{
+        await updateDoc(roomRef,{
+            hostResumeReady:false,
+            guestResumeReady:false,
+            hostResumeConfirmed:false,
+            guestResumeConfirmed:false
+        });
+
+        console.log("★ 復帰READY初期化完了 ★");
+
+    }catch(e){
+        console.error(
+            "復帰READY初期化失敗",
+            e
+        );
+    }
+}
+
+// ★ HOST 共有された通信停止状態を受信
+if(
+    data.resumePauseActive === true &&
+    !resumePending &&
+    !gameEnded
+){
+    resumePending = true;
+
+    clearInterval(turnTimer);
+    turnTimer = null;
+
+    document.getElementById(
+        "orderLabel"
+    ).innerText = "🟡 MATCH PAUSED";
+
+    document.getElementById(
+        "orderLabel"
+    ).style.color = "#ffaa00";
+
+    console.log(
+        "★ HOST 通信停止通知を受信 ★"
+    );
+
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "block";
+    }
+}
+
+// ★ 双方の初回コール完了を確認
+bothFirstCallsDone =
+    data.hostFirstCallDone === true &&
+    data.guestFirstCallDone === true;
+
+// ★ HOST側 相手のHeartbeatを記録
+latestEnemyHeartbeat =
+    Number(data.guestHeartbeat) || 0;
+
+console.log(
+    "HOST 相手Heartbeat",
+    latestEnemyHeartbeat
+);
+
+const now = Date.now();
+
+const enemyHeartbeat =
+    isHost
+    ? data.guestHeartbeat
+    : data.hostHeartbeat;
+
+/*
+if(
+    data.hostFirstCallDone &&
+    data.guestFirstCallDone &&
+    enemyHeartbeat &&
+    now - enemyHeartbeat > 20000 &&
+    !connectionLost
+){
+
+    connectionLost = true;
+
+    document.getElementById(
+        "orderLabel"
+    ).innerText =
+    "🔴 Connection Lost";
+
+    gameEnded = true;
+
+    clearInterval(turnTimer);
+
+    const result =
+    document.getElementById(
+        "resultMessage"
+    );
+
+    result.innerText =
+    "⚠ CONNECTION LOST";
+
+    result.style.color =
+    "#ff4444";
+
+    result.style.fontSize =
+    "10vw";
+
+    result.style.fontWeight =
+    "bold";
+
+　　return; 
+
+}
+*/
+/*
+if(
+    (
+        data.hostBlueWin &&
+        data.guestRedWin
+    ) ||
+    (
+        data.guestBlueWin &&
+        data.hostRedWin
+    )
+){
+    if(data.winner !== "DRAW"){
+        await updateDoc(roomRef,{
+            winner:"DRAW"
+        });
+    }
+   
+}
+*/
+console.log(
+"HOST SNAPSHOT RAW",
+JSON.stringify(data)
+);
+
+console.log(
+"受信lastCall=",
+data.lastCall
+);
+
+if(
+(isHost && data.lastCaller==="HOST") ||
+(!isHost && data.lastCaller==="GUEST")
+){
+    console.log("自分送信なので赤化スキップ");
+}else{
+
+    for(let i=0;i<cells.length;i++){
+
+        if(
+            parseInt(cells[i].innerText)
+            === data.lastCall
+        ){
+
+            states[i] = 3;
+            updateCell(i);
+
+let unused = 0;
+
+for(let j=0;j<25;j++){
+    if(states[j] === 0){
+        unused++;
+    }
+}
+
+console.log("unused=", unused);
+   
+ const enemyLines = checkBingo(3);
+
+console.log(
+"enemyLines=",
+enemyLines
+);
+
+/*
+if(gameEnded){
+    console.log("HOST gameEnded return 発動");
+    return;
+}
+*/
+
+if(
+    enemyLines > 0 &&
+    !gameEnded &&
+    !data.winner
+){
+
+
+console.log("①");
+gameEnded = true;
+
+console.log(
+    "RED WIN WRITE",
+    isHost ? "HOST" : "GUEST"
+);
+
+const result =
+document.getElementById(
+"resultMessage"
+);
+
+let bingoText = "★BINGO★";
+
+if(enemyLines >= 2){
+    bingoText = "🔥 DOUBLE BINGO 🔥";
+}
+
+result.innerText = bingoText;
+
+await updateDoc(roomRef,{
+    [isHost ? "hostRedWin" : "guestRedWin"]:true
+});
+
+result.style.color = "#FFD700";
+result.style.fontSize = "12vw";
+result.style.fontWeight = "bold";
+result.style.webkitTextStroke = "2px black";
+result.style.textShadow =
+"0 0 5px #FFD700, 0 0 10px #FFD700, 0 0 20px #FFD700";
+
+winTimer = setTimeout(()=>{
+
+console.log(
+    "★★★★★ YOU WIN表示実行 ★★★★★",
+    Date.now()
+    );
+
+    result.innerText = "🏆 YOU WIN";
+    result.style.color = "#00ff66";
+    result.style.textShadow = "none";
+
+},1500);
+
+    if(!rematchTimer){
+
+        rematchTimer = setTimeout(()=>{
+
+document.getElementById("yesBtn").innerText = "〇 YES";
+document.getElementById("yesBtn").disabled = false;
+
+            document.getElementById(
+                "rematchBox"
+            ).style.display = "block";
+
+            rematchTimer = null;
+
+        },3000);
+
+    }
+
+
+
+    console.log(
+        "HOST WIN WRITE START",
+        Date.now(),
+        "lastCall=",
+        data.lastCall
+    );
+
+    const snap = await getDoc(roomRef);
+const latest = snap.data();
+
+if(
+    (latest.hostBlueWin &&
+     latest.guestRedWin)
+    ||
+    (latest.guestBlueWin &&
+     latest.hostRedWin)
+){
+    await updateDoc(roomRef,{
+        winner:"DRAW"
+    });
+    return;
+}
+
+if(latest.winner === "DRAW"){
+    return;
+}
+
+await updateDoc(roomRef,{
+    winner:"HOST"
+});
+
+    console.log(
+        "HOST WIN WRITE END",
+        Date.now()
+    );
+
+}
+
+else if(
+    unused === 1 &&
+    enemyLines === 0 &&
+    !data.winner
+){
+
+    const result =
+    document.getElementById("resultMessage");
+
+    result.innerText = "🤝 DRAW";
+
+console.log("②");
+gameEnded = true;
+
+    await updateDoc(roomRef,{
+        winner:"DRAW"
+    });
+
+}
+
+
+
+            if(lastCalledCell){
+                lastCalledCell.style.border =
+                "2px solid #444";
+            }
+
+            cells[i].style.border =
+            "5px solid yellow";
+
+            lastCalledCell = cells[i];
+        }
+    }
+}
+if(
+    data.hostReady &&
+    data.guestReady &&
+    !data.gameStarted &&
+    isHost
+){
+
+    updateDoc(roomRef,{
+        gameStarted:true
+    });
+
+}
+
+if(
+data.playerCount >= 2 &&
+!opponentJoined
+){
+
+ opponentJoined = true;
+
+    const guestLabel =
+    document.getElementById(
+    "guestLabel"
+    );
+
+    guestLabel.innerText =
+    "⚡ PLAYER JOINED! ⚡";
+
+    guestLabel.style.color =
+    "#00ff66";
+
+    guestLabel.style.fontSize =
+    "24px";
+
+    guestLabel.style.fontWeight =
+    "bold";
+
+    guestLabel.style.textShadow =
+    "0 0 10px #00ff66";
+
+    guestLabel.style.animation =
+    "joinFlash 1s infinite";
+
+// ★ 参加演出終了後にニックネーム表示
+setTimeout(() => {
+
+    guestLabel.style.animation = "none";
+
+    guestLabel.innerText =
+        data.guestNickname || "PLAYER 2";
+
+    guestLabel.style.color = "white";
+
+    guestLabel.style.textShadow = "none";
+
+    guestLabel.style.fontSize = "20px";
+
+    guestLabel.style.fontWeight = "normal";
+
+}, 2000);
+
+    //alert("相手が参加しました");
+
+}
+
+const readyStatus =
+document.getElementById("readyStatus");
+
+if(data.playerCount < 2){
+
+    readyStatus.innerText =
+    "🟡 相手待機中";
+
+}else{
+
+    if(data.hostReady &&
+       data.guestReady){
+
+        readyStatus.innerText =
+        "✅ 対戦可能";
+
+    }else{
+
+        const opponentReady =
+        data.guestReady;
+
+        if(opponentReady){
+
+            readyStatus.innerText =
+            "🟢 相手準備完了";
+
+        }else{
+
+            readyStatus.innerText =
+            "🔴 相手未準備";
+
+        }
+
+    }
+
+}
+
+
+if(data.hostReady){
+
+document.getElementById(
+"hostReadyLabel"
+).innerText = "READY";
+
+}
+
+const winner = data.winner;
+
+console.log(
+    "★★ TIMEOUT CHECK ★★",
+    "winner=", data.winner,
+    "winReason=", data.winReason,
+    "gameEnded=", gameEnded,
+    "isHost=", isHost
+);
+
+console.log(
+"LOSE CHECK winner=" + winner,
+"isHost=" + isHost,
+"gameEnded=" + gameEnded
+);
+
+// ★ 勝敗確定後に相手盤面を公開
+if(
+    winner &&
+    (winner === "HOST" ||
+     winner === "GUEST" ||
+     winner === "DRAW") &&
+    !(data.hostReset && data.guestReset)
+){
+    const enemyNumbers = data.guestBoard;
+
+// ★ HOSTが受信したGUEST盤面を確認
+console.log(
+    "HOSTが受信したGUEST盤面",
+    data.guestBoard
+);
+
+if(Array.isArray(enemyNumbers) &&
+   enemyNumbers.length === 25){
+
+    showEnemyBoard(
+    enemyNumbers,
+    data.guestCalls || [],
+    data.hostCalls || []
+);
+
+        console.log(
+            "HOST側 相手盤面公開"
+        );
+    }
+}
+
+if(
+    data.hostNo ||
+    data.guestNo
+){
+    if(!window.rematchNoAlertShown){
+
+        window.rematchNoAlertShown = true;
+
+        // 古いルームの監視を解除
+        if(window.unsubscribeRoom){
+            window.unsubscribeRoom();
+            window.unsubscribeRoom = null;
+        }
+
+        alert(
+            "再戦不成立\n\nTOPメニューに戻ります"
+        );
+
+        showMenu();
+    }
+
+    return;
+}
+
+if(
+    winner === "DRAW" &&
+    !drawAnimationPlayed
+){
+
+    drawAnimationPlayed = true;
+
+    if(winTimer){
+
+        clearTimeout(winTimer);
+
+        winTimer = null;
+
+        console.log("WIN TIMER STOP");
+
+    }
+
+    const result =
+document.getElementById("resultMessage");
+
+if(gameMode === "TACTICAL"){
+
+    result.innerText =
+    "OPPONENT ALSO\nBINGO!!";
+
+    drawTimer = setTimeout(()=>{
+        result.innerText = "🤝 DRAW";
+        result.style.color = "#00BFFF";
+    },2000);
+
+}else{
+
+    result.innerText = "🤝 DRAW";
+    result.style.color = "#00BFFF";
+
+}
+
+
+    result.style.fontSize = "12vw";
+    result.style.fontWeight = "bold";
+    result.style.webkitTextStroke = "2px black";
+
+    console.log("③");
+gameEnded = true;
+
+    if(!rematchTimer){
+        rematchTimer = setTimeout(()=>{
+            document.getElementById(
+                "rematchBox"
+            ).style.display = "block";
+
+            rematchTimer = null;
+        },3000);
+    }
+
+    console.log("DRAW処理終了");
+    
+}
+
+else if(
+    winner === "HOST" &&
+    (data.winReason === "TIMEOUT" ||
+ data.winReason === "DISCONNECT") &&
+    !gameEnded
+){
+    gameEnded = true;
+    clearInterval(turnTimer);
+    turnTimer = null;
+
+    const result =
+    document.getElementById("resultMessage");
+
+    result.innerText =
+    "⏰ OPPONENT TIME OUT\n🏆 YOU WIN!";
+
+    result.style.color = "#00ff66";
+    result.style.fontSize = "10vw";
+    result.style.fontWeight = "bold";
+
+    if(!rematchTimer){
+        rematchTimer = setTimeout(()=>{
+            document.getElementById(
+                "rematchBox"
+            ).style.display = "block";
+            rematchTimer = null;
+        },3000);
+    }
+}
+
+else if(
+
+winner &&
+winner !== "DRAW" &&
+winner !== (isHost ? "HOST" : "GUEST")
+){
+
+    console.log(
+    "HOST LOSE BRANCH IN",
+    winner,
+    gameEnded
+    );
+
+    if(!gameEnded){
+
+        console.log(
+        "HOST LOSE EXECUTE"
+        );
+
+        console.log("⓸");
+gameEnded = true;
+
+        console.log(
+        "LOSE受信詳細",
+        winner,
+        data.lastCall,
+        data.currentTurn,
+        data.hostReset,
+        data.guestReset
+        );
+
+        const result =
+        document.getElementById(
+        "resultMessage"
+        );
+
+        result.innerText = "💀 YOU LOSE";
+        result.style.color = "#A020F0";
+
+        if(!rematchTimer){
+
+            rematchTimer = setTimeout(()=>{
+
+                console.log(
+                    "REMATCH OPEN CHECK",
+                    document.getElementById("yesBtn").innerText,
+                    document.getElementById("yesBtn").disabled
+                );
+
+                console.log(
+                    "REMATCH BOX OPEN",
+                    Date.now()
+                );
+
+                document.getElementById(
+                    "yesBtn"
+                ).innerText = "〇 YES";
+
+                document.getElementById(
+                    "yesBtn"
+                ).disabled = false;
+
+                document.getElementById(
+                    "rematchBox"
+                ).style.display = "block";
+
+                rematchTimer = null;
+
+            },3000);
+
+        }
+
+    }
+
+}
+const currentTurn = data.currentTurn;
+
+console.log("HOST SNAPSHOT");
+console.log(data);
+
+console.log(
+    "currentTurn=",
+    currentTurn,
+    "isHost=",
+    isHost
+);
+console.log(
+"RESET STATUS",
+data.hostReset,
+data.guestReset
+);
+document.getElementById(
+"resetStatus"
+).innerHTML =
+"HOST RESET " +
+(data.hostReset ? "✅" : "❌")
++
+"<br>" +
+"GUEST RESET " +
+(data.guestReset ? "✅" : "❌");
+
+
+if(
+    data.hostReset &&
+    data.guestReset
+){
+
+if(drawTimer){
+
+        clearTimeout(drawTimer);
+
+        drawTimer = null;
+
+        console.log("DRAW TIMER STOP");
+
+    }
+
+if(rematchTimer){
+    clearTimeout(rematchTimer);
+    rematchTimer = null;
+    console.log("REMATCH TIMER STOP");
+}
+
+console.log("両者RESET成立");
+
+    document.getElementById(
+    "resetStatus"
+    ).style.display = "none";
+
+    document.getElementById(
+    "resetBtn"
+    ).style.display = "none";
+
+    document.getElementById(
+    "rematchBox"
+    ).style.display = "none";
+
+    rematchAnnounced = false;
+console.log(
+"UI CHECK",
+document.getElementById("rematchBox").style.display,
+document.getElementById("resetBtn").style.display
+);
+}
+
+if(
+    data.hostReset &&
+    data.guestReset &&
+    isHost
+){
+
+console.log("HOST RESET条件到達");
+
+console.log(
+"HOST RESET DATA",
+JSON.stringify(data)
+);
+
+console.log("両者RESET成立");
+
+
+document.getElementById(
+"resetStatus"
+).style.display = "none";
+
+document.getElementById(
+"resetBtn"
+).style.display = "none";
+
+document.getElementById(
+"rematchBox"
+).style.display = "none";
+
+rematchAnnounced = false;
+
+if(lastCalledCell){
+    lastCalledCell.style.border =
+    "2px solid #444";
+}
+
+createBoard();
+
+// ★ タイムアップ表示を初期化
+clearInterval(turnTimer);
+turnTimer = null;
+turnTimeLeft = 60;
+
+const timerDiv =
+document.getElementById("turnTimer");
+
+timerDiv.style.display = "none";
+timerDiv.textContent = "";
+
+// ★ HOSTの新盤面をFirebaseに保存
+await updateDoc(roomRef,{
+    hostBoard: myBoardNumbers
+});
+
+console.log(
+    "HOST 新盤面保存完了",
+    myBoardNumbers
+);
+
+// ★ HOST側 相手盤面リセット
+const enemyArea =
+    document.getElementById("enemyBoardArea");
+
+const enemyBoard =
+    document.getElementById("enemyBoard");
+
+if(enemyArea){
+    enemyArea.style.display = "none";
+}
+
+if(enemyBoard){
+    enemyBoard.innerHTML = "";
+}
+
+console.log("HOST 相手盤面リセット完了");
+
+console.log(
+"HOST RESET後 enemyLines=",
+checkBingo(3)
+);
+
+lastCalledCell = null;
+pendingIndex = null;
+
+document.getElementById(
+"resultMessage"
+).innerText = "";
+
+drawAnimationPlayed = false;
+
+console.log("RESET COMPLETE HOST");
+
+console.log("RESET書込み開始");
+
+await updateDoc(roomRef,{
+
+// ★ 前回のコール履歴を初期化
+    hostCalls:[],
+    guestCalls:[],
+
+// ★ 通信切断による敗北情報を初期化
+disconnectLoser:"",
+disconnectLossConfirmed:false,
+disconnectLossTime:0,
+
+// ★ 通信復帰情報を初期化
+resumePauseActive:false,
+hostResumeReady:false,
+guestResumeReady:false,
+hostResumeConfirmed:false,
+guestResumeConfirmed:false,
+
+    hostReset:false,
+    guestReset:false,
+    hostRematch:false,
+    guestRematch:false,
+    hostNo:false,
+    guestNo:false,
+
+    hostBlueWin:false,
+    guestBlueWin:false,
+    hostRedWin:false,
+    guestRedWin:false,
+
+    hostFirstCallDone:false,
+    guestFirstCallDone:false,
+
+    lastCall:0,
+    lastCaller:"",
+    winner:"",
+    winReason:"",
+    currentTurn:"HOST"
+});
+
+const snap = await getDoc(roomRef);
+
+console.log(
+"RESET後確認",
+JSON.stringify(snap.data())
+);
+
+console.log("RESET書込み完了");
+
+// ★ HOST側 YESボタンを初期化
+document.getElementById("yesBtn").innerText = "〇 YES";
+document.getElementById("yesBtn").disabled = false;
+
+gameEnded = false;
+connectionLost = false;
+
+// ★ 再戦時の通信監視状態を初期化
+connectionWarningTime = null;
+connectionGraceExpired = false;
+resumePending = false;
+
+// ★ HOST再戦時の通信表示を初期化
+document.getElementById(
+    "orderLabel"
+).innerText = "🟢 Connected";
+
+document.getElementById(
+    "orderLabel"
+).style.color = "#00ff66";
+
+// ★ HOST再戦時のREADYボタンを初期化
+const resumeBtn =
+    document.getElementById("resumeReadyBtn");
+
+if(resumeBtn){
+    resumeBtn.style.display = "none";
+    resumeBtn.disabled = false;
+    resumeBtn.innerText = "🟢 READY TO RESUME";
+}
+
+// ★ HOST 新盤面完成後にRESETボタンを非表示
+document.getElementById(
+    "resetBtn"
+).style.display = "none";
+
+// ★ HOST 新盤面完成後にRESET状態表示も消す
+document.getElementById(
+    "resetStatus"
+).style.display = "none";
+
+console.log(
+"gameEnded解除"
+);
+
+
+return;
+
+}
+
+console.log(
+"REMATCH STATUS",
+data.hostRematch,
+data.guestRematch,
+rematchAnnounced,
+"winner=",
+data.winner,
+"hostReset=",
+data.hostReset,
+"guestReset=",
+data.guestReset
+);
+
+console.log(
+"再戦判定",
+data.hostRematch,
+data.guestRematch,
+rematchAnnounced,
+gameEnded
+);
+
+// ★ HOST 再戦成立後のRESET表示を保証
+if(
+    data.winner &&
+    data.hostRematch &&
+    data.guestRematch &&
+    gameEnded &&
+    !(data.hostReset && data.guestReset)
+){
+    document.getElementById(
+        "resetBtn"
+    ).style.display =
+        data.hostReset ? "none" : "inline-block";
+
+    document.getElementById(
+        "resetStatus"
+    ).style.display = "block";
+
+    document.getElementById(
+        "resetStatus"
+    ).innerHTML =
+        "HOST RESET " +
+        (data.hostReset ? "✅" : "❌") +
+        "<br>GUEST RESET " +
+        (data.guestReset ? "✅" : "❌");
+}
+
+if(
+data.hostRematch &&
+data.guestRematch &&
+!rematchAnnounced
+){
+console.log("再戦成立ブロック実行");
+if(
+data.hostReset ||
+data.guestReset
+){
+    return;
+}
+
+if(gameEnded === false){
+    return;
+}
+
+console.log("再戦成立ブロック実行");
+
+    rematchAnnounced = true;
+
+   // alert("再戦成立");
+
+    document.getElementById(
+    "resetBtn"
+    ).style.display = "inline-block";
+
+    document.getElementById(
+    "resetStatus"
+    ).style.display = "block";
+
+    document.getElementById(
+    "resetStatus"
+    ).innerHTML =
+    "HOST RESET ❌<br>GUEST RESET ❌";
+}
+
+/*
+if(
+data.hostRematch ||
+data.guestRematch
+){
+
+document.getElementById(
+"resetStatus"
+).innerHTML =
+"HOST REMATCH " +
+(data.hostRematch ? "✅" : "❌")
++
+"<br>"
++
+"GUEST REMATCH " +
+(data.guestRematch ? "✅" : "❌");
+
+
+}
+*/
+
+document.getElementById(
+"resetStatus"
+).innerHTML =
+"HOST RESET " +
+(data.hostReset ? "✅" : "❌")
++
+"<br>GUEST RESET " +
+(data.guestReset ? "✅" : "❌");
+
+
+if(
+    data.hostReset &&
+    data.guestReset
+){
+
+console.log("RESET COMPLETE前");
+
+console.log("GUEST RESET処理開始");
+
+    document.getElementById(
+    "resetStatus"
+    ).style.display = "none";
+
+    document.getElementById(
+    "resetBtn"
+    ).style.display = "none";
+
+    document.getElementById(
+    "rematchBox"
+    ).style.display = "none";
+
+    rematchAnnounced = false;
+
+    if(lastCalledCell){
+        lastCalledCell.style.border =
+        "2px solid #444";
+    }
+
+    createBoard();
+
+// ★ GUEST側 相手盤面リセット
+const enemyArea =
+    document.getElementById("enemyBoardArea");
+
+const enemyBoard =
+    document.getElementById("enemyBoard");
+
+if(enemyArea){
+    enemyArea.style.display = "none";
+}
+
+if(enemyBoard){
+    enemyBoard.innerHTML = "";
+}
+
+console.log("GUEST 相手盤面リセット完了");
+
+// ★ GUESTの新盤面をFirebaseに保存
+await updateDoc(roomRef,{
+    guestBoard: myBoardNumbers
+});
+
+// ★ タイムアップ表示を初期化
+clearInterval(turnTimer);
+turnTimer = null;
+turnTimeLeft = 60;
+
+const timerDiv =
+document.getElementById("turnTimer");
+
+timerDiv.style.display = "none";
+timerDiv.textContent = "";
+
+console.log(
+    "GUEST 新盤面保存完了",
+    myBoardNumbers
+);
+
+console.log(
+"GUEST RESET後 enemyLines=",
+checkBingo(3)
+);
+
+lastCalledCell = null;
+pendingIndex = null;
+   
+    document.getElementById(
+    "resultMessage"
+    ).innerText = "";
+
+    drawAnimationPlayed = false;
+
+ 
+
+    gameEnded = false;
+
+console.log(
+"RESET COMPLETE",
+rematchAnnounced
+);
+
+// ★ GUEST RESET表示状態を確認
+console.log(
+    "GUEST RESET UI CHECK",
+    "resetBtn=",
+    document.getElementById("resetBtn").style.display,
+    "resetStatus=",
+    document.getElementById("resetStatus").style.display
+);
+
+console.log(
+"GUEST RESET COMPLETE",
+JSON.stringify(data)
+);
+
+setTimeout(()=>{
+
+console.log(
+"3秒後UI確認",
+document.getElementById(
+"rematchBox"
+).style.display,
+document.getElementById(
+"resetBtn"
+).style.display
+);
+
+},3500);
+
+}
+
+if(
+    data.hostFirstCallDone &&
+    data.guestFirstCallDone &&
+   connectionWarningTime === null&&
+    !connectionLost
+){
+    document.getElementById(
+        "orderLabel"
+    ).innerText =
+    "🟢 Connected";
+}
+
+console.log("currentTurn=", currentTurn);
+
+if(currentTurn){
+
+    const myTurn =
+    (isHost && currentTurn==="HOST")
+    ||
+    (!isHost && currentTurn==="GUEST");
+
+    document.getElementById(
+        "turnLabelGame"
+    ).innerText =
+    myTurn
+    ? "あなたのターン"
+    : "相手のターン";
+
+   if(
+
+    data.gameStarted === true &&
+    gameStartedFlag === true &&
+    myTurn &&
+    !gameEnded &&
+    !turnTimer &&
+    connectionWarningTime === null &&
+    !resumePending
+){
+    startTurnTimer();
+
+}else if(!myTurn){
+
+        clearInterval(turnTimer);
+        turnTimer = null;
+
+        document.getElementById(
+            "turnTimer"
+        ).style.display = "none";
+
+    }
+}
+
+    console.log(
+        "currentTurn=",
+        currentTurn
+    );
+
+    console.log(
+        "turnLabelGame=",
+        document.getElementById("turnLabelGame").innerText
+    );
+
+
+if(data.guestReady){
+
+document.getElementById(
+"guestReadyLabel"
+).innerText = "READY";
+
+}
+
+if(
+    data.gameStarted &&
+    !gameStartedFlag
+){
+
+    gameStartedFlag = true;
+
+    console.log("START GAME実行");
+
+    startGame();
+
+}
+});
+}
+
+function joinQuickRoom(roomNo){
+
+document.getElementById("waitTitle").innerText=
+"QUICK MATCH";
+
+openWaitRoom(
+roomNo,
+false
+);
+
+}
+
+async function joinPrivateRoom(){
+
+window.rematchNoAlertShown = false;
+
+gameStartedFlag = false;
+
+isHost = false;
+
+roomId =
+document.getElementById("privateRoomInput").value;
+
+if(roomId===""){
+alert("ルーム番号を入力してください");
+return;
+}
+
+roomRef = doc(db,"rooms",roomId);
+
+const snap = await getDoc(roomRef);
+
+if(!snap.exists()){
+
+alert("ルームが存在しません");
+
+return;
+
+}
+
+// ★ BASIC / TACTICAL モード一致確認
+const roomData = snap.data();
+
+if(roomData.gameMode !== gameMode){
+    alert(
+    "このルームNo.は " +
+    roomData.gameMode +
+    " MODE のものです。\n\n" +
+    "モードを変更してから参加してください。"
+);
+    return;
+}
+
+await updateDoc(roomRef,{
+
+    guest:"B",
+
+    // ★ GUESTのニックネーム
+    guestNickname:
+        localStorage.getItem("btNickname") || "PLAYER 2",
+
+    playerCount:2
+
+});
+
+
+document.getElementById("waitTitle").innerText=
+"PRIVATE MATCH";
+
+openWaitRoom(
+roomId,
+false
+);
+
+window.unsubscribeRoom =
+onSnapshot(roomRef,async (docSnap)=>{
+const data = docSnap.data();
+
+if(!data){
+    return;
+}
+
+// ★ VS表示更新（GUEST）
+updateVersusNames(data);
+
+// ★ ニックネーム表示（GUEST側）
+document.getElementById(
+    "hostLabel"
+).innerText =
+    data.hostNickname || "PLAYER 1";
+
+document.getElementById(
+    "guestLabel"
+).innerText =
+    data.guestNickname || "PLAYER 2";
+
+// ★ 通信復帰READY状態確認
+if(resumePending){
+
+    console.log(
+        "RESUME READY STATUS",
+        "HOST=", data.hostResumeReady,
+        "GUEST=", data.guestResumeReady
+    );
+
+    if(
+        data.hostResumeReady === true &&
+        data.guestResumeReady === true
+    ){
+        console.log(
+            "★ 双方復帰READY成立 ★"
+        );
+    }
+}
+
+console.log("★ GUEST復帰条件チェック ★", {
+    resumePending: resumePending,
+    resumePauseActive: data.resumePauseActive,
+    hostResumeReady: data.hostResumeReady,
+    guestResumeReady: data.guestResumeReady,
+    connectionWarningTime: connectionWarningTime,
+    connectionGraceExpired: connectionGraceExpired
+});
+
+// ★ GUEST 通信再開処理
+if(
+    resumePending &&
+    data.resumePauseActive === false &&
+    data.hostResumeReady === true &&
+    data.guestResumeReady === true &&
+    connectionWarningTime === null
+){
+    console.log("★ GUEST 通信再開 ★");
+
+// ★ GUESTの再開確認をFirestoreに記録
+try{
+    await updateDoc(roomRef,{
+        guestResumeConfirmed:true
+    });
+
+    console.log("★ GUEST 再開確認送信完了 ★");
+
+}catch(e){
+    console.error("GUEST 再開確認送信失敗",e);
+    return;
+}
+
+// ★ READY待機状態を解除
+resumePending = false;
+
+    // ★ READYボタンを非表示
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "none";
+        resumeBtn.disabled = false;
+        resumeBtn.innerText = "🟢 READY TO RESUME";
+    }
+
+    // ★ 通信状態表示を復帰
+document.getElementById(
+    "orderLabel"
+).innerText = "🟢 Connected";
+
+document.getElementById(
+    "orderLabel"
+).style.color = "#00ff66";
+
+console.log("★ GUEST READY待機解除完了 ★");
+}
+
+// ★ GUEST 双方の通信再開完了を確認
+if(
+    data.hostResumeConfirmed === true &&
+    data.guestResumeConfirmed === true &&
+    data.resumePauseActive === false
+){
+    console.log("★ GUEST 双方再開確認完了 ★");
+
+localConnectionInterrupted = false;
+console.log("★ GUEST 切断履歴解除完了 ★");
+
+}
+
+// ★ 共有された通信停止状態を受信
+if(
+    data.resumePauseActive === true &&
+    !resumePending &&
+    !gameEnded
+){
+    resumePending = true;
+
+    clearInterval(turnTimer);
+    turnTimer = null;
+
+    document.getElementById(
+        "orderLabel"
+    ).innerText = "🟡 MATCH PAUSED";
+
+    document.getElementById(
+        "orderLabel"
+    ).style.color = "#ffaa00";
+
+    console.log(
+        "★ GUEST 通信停止通知を受信 ★"
+    );
+
+    const resumeBtn =
+        document.getElementById("resumeReadyBtn");
+
+    if(resumeBtn){
+        resumeBtn.style.display = "block";
+    }
+}
+
+
+// ★ GUEST側 相手のHeartbeatを記録
+latestEnemyHeartbeat =
+    Number(data.hostHeartbeat) || 0;
+
+// ★ 双方の初回コール完了を確認
+bothFirstCallsDone =
+    data.hostFirstCallDone === true &&
+    data.guestFirstCallDone === true;
+
+console.log(
+    "GUEST 相手Heartbeat",
+    latestEnemyHeartbeat
+);
+
+/*
+if(
+    (
+        data.hostBlueWin &&
+        data.guestRedWin
+    ) ||
+    (
+        data.guestBlueWin &&
+        data.hostRedWin
+    )
+){
+    if(data.winner !== "DRAW"){
+        await updateDoc(roomRef,{
+            winner:"DRAW"
+        });
+    }
+   
+}
+*/
+console.log("GUEST SNAPSHOT");
+console.log(data);
+
+console.log(
+"受信lastCall=",
+data.lastCall
+);
+
+
+if(
+(isHost && data.lastCaller==="HOST") ||
+(!isHost && data.lastCaller==="GUEST")
+){
+    console.log("自分送信なので赤化スキップ");
+}else{
+
+    for(let i=0;i<cells.length;i++){
+
+        if(
+    data.lastCall > 0 &&
+    !data.winner &&
+    !data.hostReset &&
+    !data.guestReset &&
+    parseInt(cells[i].innerText)
+    === data.lastCall
+){
+
+    console.log(
+        "YELLOW TARGET",
+        "i=" + i,
+        "number=" + cells[i].innerText,
+        "lastCall=" + data.lastCall
+    );
+
+    states[i] = 3;
+    updateCell(i);
+
+
+let unused = 0;
+
+for(let j=0;j<25;j++){
+    if(states[j] === 0){
+        unused++;
+    }
+}
+
+const enemyLines = checkBingo(3);
+
+console.log(
+"enemyLines=",
+enemyLines
+);
+
+console.log(
+"敵ライン判定",
+enemyLines,
+"lastCall=",
+data.lastCall,
+"winner=",
+data.winner
+);
+
+/*
+if(gameEnded){
+    return;
+}
+
+*/
+if(
+    enemyLines > 0 &&
+    !gameEnded &&
+    !data.winner
+){
+
+    console.log(
+    "GUEST winner書込み実行",
+    Date.now(),
+    "lastCall=",
+    data.lastCall,
+    "gameEnded=",
+    gameEnded
+    );
+
+    console.log("⑤");
+gameEnded = true;
+
+console.log(
+    "RED WIN WRITE",
+    isHost ? "HOST" : "GUEST"
+);
+
+await updateDoc(roomRef,{
+        [isHost ? "hostRedWin" : "guestRedWin"]:true
+    });
+
+    const result =
+    document.getElementById("resultMessage");
+
+    result.innerText = "★BINGO★";
+result.style.color = "#FFD700";
+result.style.fontSize = "12vw";
+result.style.fontWeight = "bold";
+result.style.webkitTextStroke = "2px black";
+result.style.textShadow =
+"0 0 5px #FFD700, 0 0 10px #FFD700, 0 0 20px #FFD700";
+
+winTimer = setTimeout(()=>{
+
+console.log(
+    "★★★★★ YOU WIN表示実行 ★★★★★",
+    Date.now()
+    );
+
+    result.innerText = "🏆 YOU WIN";
+    result.style.color = "#00ff66";
+
+},1500);
+
+    if(!rematchTimer){
+
+        rematchTimer = setTimeout(()=>{
+
+            document.getElementById(
+            "rematchBox"
+            ).style.display = "block";
+
+            rematchTimer = null;
+
+        },3000);
+
+    }
+
+    console.log(
+    "winner:GUEST 書込み"
+    );
+
+console.log(
+"★★★★★ GUEST WIN WRITE ★★★★★",
+Date.now(),
+"enemyLines=",
+enemyLines,
+"winnerBefore=",
+data.winner,
+"lastCall=",
+data.lastCall,
+"gameEnded=",
+gameEnded
+);
+
+console.log(
+"★★★★★ GUEST WIN WRITE START ★★★★★",
+Date.now(),
+"lastCall=",
+data.lastCall
+);
+console.log("DRAW CHECK到達");
+
+const snap = await getDoc(roomRef);
+const latest = snap.data();
+
+if(
+    (latest.hostBlueWin &&
+     latest.guestRedWin)
+    ||
+    (latest.guestBlueWin &&
+     latest.hostRedWin)
+){
+    await updateDoc(roomRef,{
+        winner:"DRAW"
+    });
+    return;
+}
+
+if(latest.winner === "DRAW"){
+    return;
+}
+
+await updateDoc(roomRef,{
+    winner:"GUEST"
+});
+
+console.log(
+"★★★★★ GUEST WIN WRITE END ★★★★★",
+Date.now()
+);
+
+}
+
+if(
+    enemyLines > 0 &&
+    !gameEnded &&
+    !data.winner
+){
+
+}
+
+/*
+else if(unused === 1){
+
+    const result =
+    document.getElementById("resultMessage");
+
+    result.innerText = "🤝 DRAW";
+
+    result.style.color = "#00BFFF";
+
+    console.log("⑥");
+gameEnded = true;
+
+console.log(
+"★★★★★ DRAW WRITE START ★★★★★",
+isHost ? "HOST" : "GUEST",
+Date.now(),
+"winnerBefore=",
+data.winner,
+"lastCall=",
+data.lastCall
+);
+
+
+    await updateDoc(roomRef,{
+        winner:"DRAW_GUEST"
+    });
+
+console.log(
+"★★★★★ DRAW WRITE END ★★★★★",
+isHost ? "HOST" : "GUEST",
+Date.now()
+);
+
+}
+*/
+
+console.log("WIN処理終了");
+
+
+
+if(lastCalledCell){
+
+            
+                lastCalledCell.style.border =
+                "2px solid #444";
+            }
+
+            cells[i].style.border =
+"5px solid yellow";
+
+console.log(
+    "YELLOW SET",
+    "i=" + i,
+    cells[i]
+);
+
+lastCalledCell = cells[i];
+
+        }
+    }
+}
+
+
+if(data.hostReady){
+console.log("turn更新処理へ");
+document.getElementById(
+"hostReadyLabel"
+).innerText="READY";
+}
+
+if(data.guestReady){
+document.getElementById(
+"guestReadyLabel"
+).innerText="READY";
+}
+
+const readyStatus =
+document.getElementById("readyStatus");
+
+if(data.playerCount < 2){
+
+    readyStatus.innerText =
+    "🟡 HOST待機中";
+
+}else{
+
+    if(data.hostReady &&
+       data.guestReady){
+
+        readyStatus.innerText =
+        "✅ 対戦可能";
+
+    }else{
+
+        const opponentReady =
+        data.hostReady;
+
+        if(opponentReady){
+
+            readyStatus.innerText =
+            "🟢 HOST準備完了";
+
+        }else{
+
+            readyStatus.innerText =
+            "🔴 HOST未準備";
+
+        }
+
+    }
+
+}
+
+const winner = data.winner;
+
+// ★ GUEST側 相手盤面公開
+if(
+    (
+        winner === "HOST" ||
+        winner === "GUEST" ||
+        winner === "DRAW"
+    ) &&
+    !data.hostReset &&
+    !data.guestReset
+){
+    const enemyNumbers = data.hostBoard;
+
+    if(
+        Array.isArray(enemyNumbers) &&
+        enemyNumbers.length === 25
+    ){
+        showEnemyBoard(
+            enemyNumbers,
+            data.hostCalls || [],
+            data.guestCalls || []
+        );
+
+        console.log("GUEST側 相手盤面公開");
+    }
+}
+
+console.log(
+"WINNER WATCH",
+winner,
+"lastCall=",
+data.lastCall,
+"hostReset=",
+data.hostReset,
+"guestReset=",
+data.guestReset
+);
+
+console.log(
+"LOSE CHECK winner=" + winner,
+"isHost=" + isHost,
+"gameEnded=" + gameEnded
+);
+
+if(
+    data.hostNo ||
+    data.guestNo
+){
+    if(!window.rematchNoAlertShown){
+
+        window.rematchNoAlertShown = true;
+
+        // 古いルームの監視を解除
+        if(window.unsubscribeRoom){
+            window.unsubscribeRoom();
+            window.unsubscribeRoom = null;
+        }
+
+        alert(
+            "再戦不成立\n\nTOPメニューに戻ります"
+        );
+
+        showMenu();
+    }
+
+    return;
+}
+
+if(
+    winner === "DRAW" &&
+    !drawAnimationPlayed
+){
+
+    drawAnimationPlayed = true;
+
+    if(winTimer){
+
+        clearTimeout(winTimer);
+
+        winTimer = null;
+
+        console.log("WIN TIMER STOP");
+
+    }
+
+    const result =
+    document.getElementById("resultMessage");
+
+    result.innerText =
+    "OPPONENT ALSO\nBINGO!!";
+
+drawTimer = setTimeout(()=>{
+
+    result.innerText = "🤝 DRAW";
+    result.style.color = "#00BFFF";
+
+},2000);
+
+    result.style.fontSize = "12vw";
+    result.style.fontWeight = "bold";
+    result.style.webkitTextStroke = "2px black";
+
+    console.log("⑦");
+gameEnded = true;
+
+    if(!rematchTimer){
+        rematchTimer = setTimeout(()=>{
+            document.getElementById(
+                "rematchBox"
+            ).style.display = "block";
+
+            rematchTimer = null;
+        },3000);
+    }
+
+    console.log("DRAW処理終了");
+    
+}
+
+else if(
+    winner === "GUEST" &&
+    (
+        data.winReason === "TIMEOUT" ||
+        data.winReason === "DISCONNECT"
+    ) &&
+    !gameEnded
+){
+    gameEnded = true;
+    clearInterval(turnTimer);
+    turnTimer = null;
+
+    const result =
+    document.getElementById("resultMessage");
+
+    result.innerText =
+    data.winReason === "DISCONNECT"
+    ? "⚠ OPPONENT DISCONNECTED\n🏆 YOU WIN!"
+    : "⏰ OPPONENT TIME OUT\n🏆 YOU WIN!";
+
+    result.style.color = "#00ff66";
+    result.style.fontSize = "10vw";
+    result.style.fontWeight = "bold";
+
+    if(!rematchTimer){
+        rematchTimer = setTimeout(()=>{
+            document.getElementById(
+                "rematchBox"
+            ).style.display = "block";
+            rematchTimer = null;
+        },3000);
+    }
+}
+
+else if(
+winner &&
+winner !== "DRAW" &&
+winner !== (isHost ? "HOST" : "GUEST")
+){
+    console.log(
+        "GUEST LOSE BRANCH",
+        winner,
+        gameEnded
+    );
+
+    if(!gameEnded){
+
+        console.log(
+            "GUEST LOSE EXECUTE"
+        );
+
+
+
+
+
+
+
+
+        console.log(
+        "LOSE処理突入",
+        winner,
+        isHost,
+        gameEnded
+        );
+
+       console.log("⑧");
+gameEnded = true;
+
+        const result =
+        document.getElementById(
+        "resultMessage"
+        );
+
+        result.innerText = "💀 YOU LOSE";
+        result.style.color = "#A020F0";
+
+       if(!rematchTimer){
+    rematchTimer = setTimeout(()=>{
+
+        console.log(
+            "REMATCH BOX OPEN"
+        );
+
+        document.getElementById(
+            "rematchBox"
+        ).style.display = "block";
+
+        rematchTimer = null;
+
+    },3000);
+}
+
+    }
+
+}
+const currentTurn = data.currentTurn;
+
+console.log(
+data.hostReset,
+data.guestReset
+);
+
+console.log(
+"RESET STATUS",
+data.hostReset,
+data.guestReset
+);
+document.getElementById(
+"resetStatus"
+).innerHTML =
+"HOST RESET " +
+(data.hostReset ? "✅" : "❌")
++
+"<br>" +
+"GUEST RESET " +
+(data.guestReset ? "✅" : "❌");
+
+if(
+    data.hostReset &&
+    data.guestReset &&
+    gameEnded
+){
+
+console.log(
+    "★★★ GUEST RESET条件成立 ★★★"
+);
+
+if(drawTimer){
+
+        clearTimeout(drawTimer);
+
+        drawTimer = null;
+
+        console.log("DRAW TIMER STOP");
+
+    }
+
+if(rematchTimer){
+    clearTimeout(rematchTimer);
+    rematchTimer = null;
+    console.log("REMATCH TIMER STOP");
+}
+
+    document.getElementById(
+    "resetStatus"
+    ).style.display = "none";
+
+    document.getElementById(
+    "resetBtn"
+    ).style.display = "none";
+
+    document.getElementById(
+    "rematchBox"
+    ).style.display = "none";
+
+    rematchAnnounced = false;
+
+    if(lastCalledCell){
+        lastCalledCell.style.border =
+        "2px solid #444";
+    }
+
+        createBoard();
+
+// ★ GUESTの新盤面をFirebaseに保存
+await updateDoc(roomRef,{
+    guestBoard: myBoardNumbers
+});
+
+console.log(
+    "PRIVATE GUEST 新盤面保存完了",
+    myBoardNumbers
+);
+
+// ★ 両者リセット完了後、相手盤面を非表示
+    const enemyArea =
+        document.getElementById("enemyBoardArea");
+
+    const enemyBoard =
+        document.getElementById("enemyBoard");
+
+    if(enemyArea){
+        enemyArea.style.display = "none";
+    }
+
+    if(enemyBoard){
+        enemyBoard.innerHTML = "";
+    }
+
+    console.log("相手盤面リセット完了");
+
+    lastCalledCell = null;
+    pendingIndex = null;
+document.getElementById("yesBtn").innerText = "〇 YES";
+document.getElementById("yesBtn").disabled = false;
+
+    document.getElementById(
+    "resultMessage"
+    ).innerText = "";
+
+    drawAnimationPlayed = false;
+
+gameEnded = false;
+connectionLost = false;
+
+
+connectionWarningTime = null;
+connectionGraceExpired = false;
+resumePending = false;
+
+// ★ 再戦後の通信状態表示を初期化
+document.getElementById(
+    "orderLabel"
+).innerText = "🟢 Connected";
+
+document.getElementById(
+    "orderLabel"
+).style.color = "#00ff66";
+
+// ★ 再戦時の通信復帰READY表示を初期化
+const resumeBtn =
+    document.getElementById("resumeReadyBtn");
+
+if(resumeBtn){
+    resumeBtn.style.display = "none";
+    resumeBtn.disabled = false;
+    resumeBtn.innerText = "🟢 READY TO RESUME";
+}
+
+
+console.log(
+"RESET COMPLETE",
+rematchAnnounced
+);
+
+setTimeout(()=>{
+
+console.log(
+"3秒後UI確認",
+document.getElementById(
+"rematchBox"
+).style.display,
+document.getElementById(
+"resetBtn"
+).style.display
+);
+
+},3500);
+
+}
+
+console.log(
+"REMATCH STATUS",
+data.hostRematch,
+data.guestRematch,
+rematchAnnounced,
+"winner=",
+data.winner,
+"hostReset=",
+data.hostReset,
+"guestReset=",
+data.guestReset
+);
+
+console.log(
+"GUEST REMATCH CHECK",
+data.hostRematch,
+data.guestRematch,
+rematchAnnounced,
+"winner=",
+data.winner,
+"hostReset=",
+data.hostReset,
+"guestReset=",
+data.guestReset
+);
+
+console.log(
+"再戦判定",
+data.hostRematch,
+data.guestRematch,
+rematchAnnounced,
+gameEnded
+);
+
+if(
+data.hostRematch &&
+data.guestRematch &&
+!rematchAnnounced
+){
+
+if(
+data.hostReset ||
+data.guestReset
+){
+    return;
+}
+
+if(gameEnded === false){
+    return;
+}
+
+console.log("再戦成立ブロック実行");
+
+    rematchAnnounced = true;
+
+    //alert("再戦成立");
+
+    document.getElementById(
+    "resetBtn"
+    ).style.display = "inline-block";
+
+    document.getElementById(
+    "resetStatus"
+    ).style.display = "block";
+
+    document.getElementById(
+    "resetStatus"
+    ).innerHTML =
+    "HOST RESET ❌<br>GUEST RESET ❌";
+}
+
+if(
+    data.hostFirstCallDone &&
+    data.guestFirstCallDone &&
+    connectionWarningTime === null &&
+    !connectionLost
+){
+    document.getElementById(
+        "orderLabel"
+    ).innerText =
+    "🟢 Connected";
+}
+
+if(currentTurn){
+
+    const myTurn =
+    (isHost && currentTurn==="HOST")
+    ||
+    (!isHost && currentTurn==="GUEST");
+
+    document.getElementById(
+        "turnLabelGame"
+    ).innerText =
+    myTurn
+    ? "あなたのターン"
+    : "相手のターン";
+
+    if(
+    myTurn &&
+    !gameEnded &&
+    !turnTimer &&
+    connectionWarningTime === null &&
+    !resumePending
+){
+    startTurnTimer();
+}else if(!myTurn){
+
+        clearInterval(turnTimer);
+        turnTimer = null;
+
+        document.getElementById(
+            "turnTimer"
+        ).style.display = "none";
+
+    }
+}
+
+if(
+    data.gameStarted &&
+    !gameStartedFlag
+){
+
+    gameStartedFlag = true;
+
+    console.log("START GAME実行");
+
+    startGame();
+
+}
+});
+}
+
+async function nextTurn(){
+
+    console.log("① NEXT TURN押下");
+
+    const snap = await getDoc(roomRef);
+
+    console.log("② SNAP取得成功");
+
+    const data = snap.data();
+
+    console.log("③ DATA取得", data);
+
+    if(!data){
+        console.log("④ dataなし");
+        return;
+    }
+
+    const nextTurn =
+        data.currentTurn === "HOST"
+        ? "GUEST"
+        : "HOST";
+
+    console.log("⑤ nextTurn=", nextTurn);
+
+    await updateDoc(roomRef,{
+        currentTurn: nextTurn
+    });
+
+    console.log("⑥ Firestore更新完了");
+
+}
+
+function startGame(){
+
+console.log("startGame開始");
+
+// ★ 新しい対戦の状態を初期化
+gameEnded = false;
+
+document.getElementById(
+    "resultMessage"
+).innerText = "";
+
+hideAll();
+
+console.log("hideAll後");
+
+
+// ★ 通信復帰専用READYボタン
+let resumeBtn =
+    document.getElementById("resumeReadyBtn");
+
+if(!resumeBtn){
+    resumeBtn = document.createElement("button");
+
+    resumeBtn.id = "resumeReadyBtn";
+    resumeBtn.innerText = "🟢 READY TO RESUME";
+    resumeBtn.style.display = "none";
+    resumeBtn.style.margin = "20px auto";
+
+    document.getElementById(
+        "gameScreen"
+    ).appendChild(resumeBtn);
+}
+
+// ★ 復帰READYボタン押下処理
+resumeBtn.onclick = async function(){
+
+    if(!resumePending) return;
+    if(connectionWarningTime !== null) return;
+
+    // ★ 復帰猶予終了後はREADY禁止
+    if(connectionGraceExpired) return;
+
+    this.disabled = true;
+    this.innerText = "✓ READY";
+
+    try{
+        await updateDoc(roomRef,{
+            [isHost
+                ? "hostResumeReady"
+                : "guestResumeReady"
+            ]: true
+        });
+
+        console.log("復帰READY送信完了");
+
+    }catch(e){
+        console.error("復帰READY送信失敗",e);
+
+        this.disabled = false;
+        this.innerText = "🟢 READY TO RESUME";
+    }
+};
+
+document.getElementById(
+"gameScreen"
+).style.display="block";
+
+console.log("gameScreen表示後");
+
+if(isHost){
+
+document.getElementById(
+"orderLabel"
+).innerText =
+"あなたが先攻";
+
+document.getElementById(
+"turnLabelGame"
+).innerText =
+"あなたのターン";
+
+}else{
+
+document.getElementById(
+"orderLabel"
+).innerText =
+"あなたが後攻";
+
+document.getElementById(
+"turnLabelGame"
+).innerText =
+"相手のターン";
+
+}
+
+document.getElementById(
+"gameModeLabel"
+).innerText =
+"MODE : " + gameMode;
+
+createBoard();
+
+// 自分の盤面配置をFirebaseに保存
+updateDoc(roomRef,{
+    [isHost ? "hostBoard" : "guestBoard"]:
+    myBoardNumbers
+}).catch(error=>{
+    console.error("盤面保存エラー",error);
+});
+
+
+// ★ 相手盤面の表示エリアを準備
+let enemyBoardArea =
+document.getElementById("enemyBoardArea");
+
+if(!enemyBoardArea){
+
+    enemyBoardArea =
+    document.createElement("div");
+
+    enemyBoardArea.id = "enemyBoardArea";
+
+    enemyBoardArea.style.display = "none";
+
+    enemyBoardArea.innerHTML =
+    "<h3>OPPONENT BOARD</h3>" +
+    "<div id='enemyBoard'></div>";
+
+    document.getElementById("board")
+.insertAdjacentElement(
+    "beforebegin",
+    enemyBoardArea
+);
+}
+
+// 対戦開始時は非表示
+enemyBoardArea.style.display = "none";
+// ★ 相手盤面エリア準備ここまで
+
+
+document.getElementById(
+"resetBtn"
+).style.display = "none";
+
+
+document.getElementById(
+"resetBtn"
+).onclick =
+resetBoard;
+
+document.getElementById(
+"rematchBox"
+).style.display = "none";
+
+document.getElementById(
+"resetStatus"
+).style.display = "none";
+
+document.getElementById(
+"resetBtn"
+).style.display = "none";
+
+rematchAnnounced = false;
+
+document.getElementById(
+"resetStatus"
+).innerHTML =
+
+"HOST RESET ❌<br>GUEST RESET ❌";
+
+startHeartbeat();
+
+// ★ 通信監視を開始
+connectionWarningTime = null;
+startConnectionWatch();
+
+console.log(
+"GAME START STATE",
+gameEnded
+);
+
+
+}
+
+function updateCell(index){
+
+const cell = cells[index];
+
+cell.className = "cell";
+
+switch(states[index]){
+
+case 2:
+cell.classList.add("self-pending");
+break;
+
+case 3:
+cell.classList.add("enemy");
+break;
+
+case 4:
+cell.classList.add("self");
+break;
+
+}
+
+}
+
+function checkBingo(type){
+
+const lines = [
+
+[0,1,2,3,4],
+[5,6,7,8,9],
+[10,11,12,13,14],
+[15,16,17,18,19],
+[20,21,22,23,24],
+
+[0,5,10,15,20],
+[1,6,11,16,21],
+[2,7,12,17,22],
+[3,8,13,18,23],
+[4,9,14,19,24],
+
+[0,6,12,18,24],
+[4,8,12,16,20]
+
+];
+
+let completedLines = 0;
+
+for(const line of lines){
+
+let bingo = true;
+
+for(const index of line){
+
+if(states[index] !== type){
+
+bingo = false;
+break;
+
+}
+
+}
+
+if(bingo){
+
+completedLines++;
+
+}
+
+}
+
+return completedLines;
+
+}
+
+function getBlueLines(){
+    return checkBingo(4);
+}
+
+function getRedLines(){
+    return checkBingo(3);
+}
+async function confirmCell(index){
+
+// ★ 通信切断・READY待機中はコール確定禁止
+if(
+    resumePending ||
+    connectionWarningTime !== null
+){
+    console.log("通信待機中：コール確定中止");
+    return;
+}
+
+clearInterval(turnTimer);
+
+document.getElementById(
+"turnTimer"
+).style.display = "none";
+
+states[index] = 4;
+updateCell(index);
+
+if(lastCalledCell){
+    lastCalledCell.style.border =
+    "2px solid #444";
+}
+
+cells[index].style.border =
+"5px solid yellow";
+
+lastCalledCell = cells[index];
+
+const number =
+parseInt(cells[index].innerText);
+
+
+  await updateDoc(roomRef,{
+    lastCall:number,
+    lastCaller:isHost ? "HOST" : "GUEST",
+    currentTurn:isHost ? "GUEST" : "HOST"
+});
+
+if(isHost){
+
+    await updateDoc(roomRef,{
+        hostFirstCallDone:true
+    });
+
+}else{
+
+    await updateDoc(roomRef,{
+        guestFirstCallDone:true
+    });
+
+}
+
+// ★ コール履歴保存（通信処理とは分離）
+updateDoc(roomRef,{
+    [isHost ? "hostCalls" : "guestCalls"]:
+        arrayUnion(number)
+})
+.then(()=>{
+    console.log("履歴保存成功",number);
+})
+.catch(error=>{
+    console.error("履歴保存エラー",error);
+});
+
+const blueLines = getBlueLines();
+const redLines = getRedLines();
+
+console.log(
+"BLUE LINES =",
+blueLines
+);
+
+console.log(
+"RED LINES =",
+redLines
+);
+
+console.log("MODE =", gameMode);
+console.log("isTactical =", isTacticalMode());
+
+
+
+if(
+    isTacticalMode() &&
+    blueLines >= 2
+){
+    console.log(
+        "TACTICAL BLUE WIN"
+    );
+}
+
+ if(
+    isTacticalMode() &&
+    blueLines >= 2 &&
+    !gameEnded
+){
+
+console.log("⑨");
+gameEnded = true;
+    const result =
+    document.getElementById(
+    "resultMessage"
+    );
+
+    result.innerText = "★BINGO★";
+    result.style.color = "#FFD700";
+    result.style.fontSize = "12vw";
+    result.style.fontWeight = "bold";
+    result.style.webkitTextStroke = "2px black";
+    result.style.textShadow =
+    "0 0 5px #FFD700, 0 0 10px #FFD700, 0 0 20px #FFD700";
+
+    winTimer = setTimeout(()=>{
+
+        result.innerText = "🏆 YOU WIN";
+        result.style.color = "#00ff66";
+        result.style.textShadow = "none";
+
+    },1500);
+
+    if(!rematchTimer){
+        rematchTimer = setTimeout(()=>{
+
+            document.getElementById(
+                "yesBtn"
+            ).innerText = "〇 YES";
+
+            document.getElementById(
+                "yesBtn"
+            ).disabled = false;
+
+            document.getElementById(
+                "rematchBox"
+            ).style.display = "block";
+
+            rematchTimer = null;
+
+        },3000);
+    }
+
+ await updateDoc(roomRef,{
+    [isHost ? "hostBlueWin" : "guestBlueWin"]:true
+});
+
+const snap = await getDoc(roomRef);
+const latest = snap.data();
+
+console.log(
+    "BLUE CHECK",
+    latest.hostBlueWin,
+    latest.guestBlueWin,
+    latest.hostRedWin,
+    latest.guestRedWin,
+    latest.winner
+);
+
+if(
+    (latest.hostBlueWin && latest.guestRedWin)
+    ||
+    (latest.guestBlueWin && latest.hostRedWin)
+){
+    console.log(
+        "★★★★★ BLUE DRAW DETECT ★★★★★"
+    );
+
+    await updateDoc(roomRef,{
+        winner:"DRAW"
+    });
+
+    return;
+}
+
+if(latest.winner === "DRAW"){
+    return;
+}
+
+await updateDoc(roomRef,{
+    winner:isHost ? "HOST" : "GUEST"
+});
+
+return;
+
+}
+
+/*
+const myLines = checkBingo(4);
+
+console.log(
+"myLines=",
+myLines
+);
+
+if(myLines > 0){
+
+const result =
+document.getElementById(
+"resultMessage"
+);
+
+result.innerText =
+"YOU WIN";
+
+result.style.color =
+"#00ff66";
+
+
+await updateDoc(roomRef,{
+    winner:isHost ? "HOST" : "GUEST"
+});
+
+}
+*/
+const snap = await getDoc(roomRef);
+
+console.log(
+    "保存確認 currentTurn=",
+    snap.data().currentTurn
+);
+    console.log(
+        "lastCall送信 =",
+        number
+    );
+
+    pendingIndex = null;
+
+}
+
+async function resetBoard(){
+
+if(!gameEnded){
+    alert("勝敗決定後のみリセット可能");
+    return;
+}
+/*
+    createBoard();
+
+    // ★ 両者リセット完了後、相手盤面を非表示
+    const enemyArea =
+        document.getElementById("enemyBoardArea");
+
+    const enemyBoard =
+        document.getElementById("enemyBoard");
+
+    if(enemyArea){
+        enemyArea.style.display = "none";
+    }
+
+    if(enemyBoard){
+        enemyBoard.innerHTML = "";
+    }
+
+    console.log("相手盤面リセット完了");
+
+    lastCalledCell = null;
+    pendingIndex = null;
+
+document.getElementById("yesBtn").innerText = "〇 YES";
+document.getElementById("yesBtn").disabled = false;
+
+rematchAnnounced = false;
+
+console.log(
+"rematchAnnounced reset"
+);
+
+document.getElementById(
+"rematchBox"
+).style.display = "none";
+
+document.getElementById(
+"resetStatus"
+).style.display = "none";
+
+document.getElementById(
+"resetBtn"
+).style.display = "none";
+
+document.getElementById(
+"resultMessage"
+).innerText = "";
+
+gameEnded = false;
+
+*/
+
+if(isHost){
+
+    await updateDoc(roomRef,{
+        hostReset:true
+    });
+
+}else{
+
+    await updateDoc(roomRef,{
+        guestReset:true
+    });
+
+}
+
+}
+
+let myBoardNumbers = [];
+
+// ★ 相手盤面を描画する関数
+function showEnemyBoard(
+    numbers,
+    ownCalls = [],
+    opponentCalls = []
+){
+
+    if(!Array.isArray(numbers) ||
+       numbers.length !== 25){
+        console.log("相手盤面データなし");
+        return;
+    }
+
+    const enemyBoard =
+    document.getElementById("enemyBoard");
+
+    const enemyBoardArea =
+    document.getElementById("enemyBoardArea");
+
+    if(!enemyBoard || !enemyBoardArea){
+        return;
+    }
+
+    enemyBoard.innerHTML = "";
+
+    enemyBoard.style.display = "grid";
+enemyBoard.style.gridTemplateColumns =
+"repeat(5, minmax(0, 1fr))";
+enemyBoard.style.gap = "3px";
+enemyBoard.style.width = "170px";
+enemyBoard.style.margin = "0 auto";
+    for(let i=0;i<25;i++){
+
+        const cell =
+        document.createElement("div");
+
+        cell.className = "cell";
+        cell.innerText = numbers[i];
+
+// ★ 小さい相手盤面の色を再現
+if(ownCalls.includes(numbers[i])){
+    cell.classList.add("self");
+}
+else if(opponentCalls.includes(numbers[i])){
+    cell.classList.add("enemy");
+}
+
+
+// CPU版と同じ小型マス
+cell.style.width = "100%";
+cell.style.height = "30px";
+cell.style.fontSize = "12px";
+cell.style.boxSizing = "border-box";
+
+        // 相手盤面は操作できない
+        cell.onclick = null;
+
+        enemyBoard.appendChild(cell);
+    }
+
+// ★ BINGO成立ラインを黄色枠で表示
+const bingoLines = [
+    [0,1,2,3,4],
+    [5,6,7,8,9],
+    [10,11,12,13,14],
+    [15,16,17,18,19],
+    [20,21,22,23,24],
+
+    [0,5,10,15,20],
+    [1,6,11,16,21],
+    [2,7,12,17,22],
+    [3,8,13,18,23],
+    [4,9,14,19,24],
+
+    [0,6,12,18,24],
+    [4,8,12,16,20]
+];
+
+const enemyCells = enemyBoard.children;
+
+for(const line of bingoLines){
+
+    // ★ 相手盤面の完成ラインを判定
+const blueCompletedLines =
+    bingoLines.filter(line =>
+        ownCalls.every(() => true) &&
+        line.every(i =>
+            ownCalls.includes(numbers[i])
+        )
+    ).length;
+
+// ★ 青2ライン以上で初めて黄色枠を表示
+const blueBingo =
+    blueCompletedLines >= 2 &&
+    line.every(i =>
+        ownCalls.includes(numbers[i])
+    );
+
+// ★ 赤1ラインで黄色枠を表示
+const redBingo =
+    line.every(i =>
+        opponentCalls.includes(numbers[i])
+    );
+
+if(blueBingo || redBingo){
+
+        for(const i of line){
+            enemyCells[i].style.outline =
+                "3px solid yellow";
+
+            enemyCells[i].style.outlineOffset =
+                "-3px";
+        }
+    }
+}
+
+enemyBoardArea.style.display = "block";
+console.log("相手盤面表示完了");
+
+} // ★ showEnemyBoard() の終了
+
+function createBoard(){
+
+const board =
+document.getElementById("board");
+
+board.innerHTML = "";
+
+cells = [];
+states = [];
+
+let numbers = [];
+
+
+for(let i=1;i<=25;i++){
+    numbers.push(i);
+}
+
+for(let i=numbers.length-1;i>0;i--){
+
+    const j =
+    Math.floor(Math.random()*(i+1));
+
+    [numbers[i],numbers[j]] =
+    [numbers[j],numbers[i]];
+}
+
+myBoardNumbers = [...numbers];
+
+console.log("MY BOARD NUMBERS",myBoardNumbers);
+
+for(let i=0;i<25;i++){
+
+    const cell =
+    document.createElement("div");
+
+    cell.className = "cell";
+
+    cell.innerText =
+    numbers[i];
+
+    cells.push(cell);
+
+    states.push(0);
+
+   cell.onclick = function(){
+     handleTap(i);
+};
+
+board.appendChild(cell);
+
+}
+
+}
+
+async function handleTap(index){
+
+// ★ 通信復帰READY待機中は操作禁止
+if(
+    resumePending ||
+    connectionWarningTime !== null
+){
+    console.log("通信復帰待機中：操作禁止");
+    return;
+}
+
+console.log(
+    "現在表示=",
+    document.getElementById("turnLabelGame").innerText
+);
+
+    if(
+        document.getElementById("turnLabelGame").innerText
+        !== "あなたのターン"
+    ){
+        console.log("ターン外なので停止");
+        return;
+    }
+
+    const number =
+    parseInt(cells[index].innerText);
+
+    console.log("CALL =",number);
+
+    if(pendingIndex !== null){
+
+        clearTimeout(pendingTimer);
+
+        if(
+    pendingIndex !== index &&
+    states[pendingIndex] === 2
+){
+    states[pendingIndex] = 0;
+    updateCell(pendingIndex);
+}
+    }
+
+if(states[index] === 0){
+
+states[index] = 2;
+updateCell(index);
+
+pendingIndex = index;
+
+pendingTimer = setTimeout(()=>{
+    confirmCell(index);
+},2000);
+
+}else if(states[index] === 2){
+
+states[index] = 0;
+updateCell(index);
+
+pendingIndex = null;
+
+}
+
+}
+
+function showHelp(type){
+
+document.getElementById("overlay").style.display="block";
+document.getElementById("helpPopup").style.display="block";
+
+if(type==="quick"){
+
+document.getElementById("helpTitle").innerText=
+"QUICK MATCH";
+
+document.getElementById("helpText").innerText=
+"公開ルームに参加するモードです。ルーム番号をタップして参加できます。";
+
+}
+else if(type==="private"){
+
+document.getElementById("helpTitle").innerText=
+"PRIVATE MATCH";
+
+document.getElementById("helpText").innerText=
+"ルーム番号を共有した相手と対戦できます。";
+
+}
+
+else if(type==="cpu"){
+
+document.getElementById("helpTitle").innerText=
+"VS CPU";
+
+document.getElementById("helpText").innerText=
+"AI相手に対戦できます。\n\n" +
+"ここで腕を磨こう。";
+
+}
+
+else if(type==="rule"){
+
+document.getElementById("helpTitle").innerText =
+"RULE";
+
+if(gameMode === GAME_MODES.TACTICAL){
+
+document.getElementById("helpText").innerHTML =
+"BASICに加え、自分のコールで作る " +
+"<span style='color:#4da6ff;font-weight:bold;'>■青2ライン</span> " +
+"も勝利条件になります。" +
+"<br><br>" +
+"赤ラインと青ラインを使い分けて戦う戦略モードです。";
+
+}else{
+
+document.getElementById("helpText").innerText =
+"【BASIC MODE】\n\n" +
+"赤（相手のコール）で\n" +
+"BINGOを完成させたら勝利。\n\n" +
+"自分では赤を作れないため、\n" +
+"相手の次の一手を予想しながら\n" +
+"赤ラインを育てよう。";
+
+}
+}
+
+}
+
+function startTurnTimer(reset = true){
+
+console.log("TURN TIMER START");
+
+clearInterval(turnTimer);
+
+if(reset){
+    turnTimeLeft = 60;
+}
+
+turnTimer = setInterval(()=>{
+
+// ★ 勝敗確定後はタイマー停止
+if(gameEnded){
+
+    clearInterval(turnTimer);
+    turnTimer = null;
+
+    document.getElementById(
+        "turnTimer"
+    ).style.display = "none";
+
+    console.log("★ 勝敗確定：タイマー停止 ★");
+
+    return;
+}
+
+    // ★ 自分がオフラインならタイマー停止
+    if(!navigator.onLine){
+        clearInterval(turnTimer);
+        turnTimer = null;
+        console.log("★ OFFLINE タイマー停止 ★");
+        return;
+    }
+
+    turnTimeLeft--;
+
+console.log(
+    "TIME LEFT",
+    turnTimeLeft
+);
+
+const timerDiv =
+document.getElementById("turnTimer");
+
+if(turnTimeLeft <= 15){
+
+timerDiv.style.display = "block";
+timerDiv.textContent =
+"⏰ " + turnTimeLeft;
+
+}else{
+
+timerDiv.style.display = "none";
+
+}
+
+if(turnTimeLeft <= 0){
+
+    clearInterval(turnTimer);
+
+    timerDiv.style.display = "block";
+    timerDiv.textContent =
+    "⏰ TIME OVER";
+
+    setTimeout(async ()=>{
+    await updateDoc(roomRef,{
+        winner:isHost ? "GUEST" : "HOST",
+        winReason:"TIMEOUT"
+    });
+},2000);
+
+}
+
+},1000);
+
+}
+
+let heartbeatTimer = null;
+
+// ★ 通信切断・復帰監視用
+let connectionWatchTimer = null;
+let latestEnemyHeartbeat = 0;
+let connectionWarningTime = null;
+// ★ 30秒の復帰猶予終了を管理
+let connectionGraceExpired = false;
+let bothFirstCallsDone = false;
+
+// ★ 通信復帰後のREADY待機状態
+let resumePending = false;
+
+// ★ 通信切断監視
+
+function startConnectionWatch(){
+
+    clearInterval(connectionWatchTimer);
+
+// ★ 監視開始時刻を記録
+    const watchStartedAt = Date.now();
+
+    connectionWatchTimer = setInterval(()=>{
+
+      if(!roomRef) return;
+      if(!gameStartedFlag) return;
+      
+      if(!latestEnemyHeartbeat) return;
+if(gameEnded) return;
+
+// ★ 開始直後15秒間は誤判定を防止
+if(Date.now() - watchStartedAt < 15000) return;
+
+const elapsed =
+    Date.now() - latestEnemyHeartbeat;
+
+// ★ 通信復帰状態の調査ログ
+if(
+    connectionWarningTime !== null ||
+    resumePending
+){
+    console.log("★ 通信復帰状態調査 ★", {
+        isHost: isHost,
+        online: navigator.onLine,
+        resumePending: resumePending,
+        connectionWarningTime: connectionWarningTime,
+        connectionGraceExpired: connectionGraceExpired,
+        localConnectionInterrupted: localConnectionInterrupted,
+        elapsed: elapsed
+    });
+}
+   // ★ 通信回復を検知
+if(
+    elapsed < 15000 &&
+    connectionWarningTime !== null &&
+    !connectionGraceExpired
+){
+    connectionWarningTime = null;
+
+    connectionGraceExpired = false;
+
+    document.getElementById(
+        "orderLabel"
+    ).innerText = "🟡 READY待機中";
+
+    document.getElementById(
+        "orderLabel"
+    ).style.color = "#ffaa00";
+
+    // ★ 復帰READYボタン表示
+    const resumeBtn =
+        document.getElementById(
+            "resumeReadyBtn"
+        );
+
+    if(resumeBtn){
+        resumeBtn.style.display = "block";
+    }
+
+    console.log(
+        "★ 通信回復・READY待機開始 ★"
+    );
+console.log("★ 復帰直後の内部状態 ★", {
+    resumePending: resumePending,
+    connectionWarningTime: connectionWarningTime,
+    connectionGraceExpired: connectionGraceExpired,
+    latestEnemyHeartbeat: latestEnemyHeartbeat,
+    elapsed: elapsed
+});
+}
+
+        if(
+            elapsed >= 15000 &&
+            connectionWarningTime === null
+        ){
+ 
+ connectionWarningTime = Date.now();
+
+// ★ HOST側の復帰期限を計算
+const hostDisconnectDeadline =
+    Date.now() - elapsed + 45000;
+
+console.log(
+    "★ HOST復帰期限 ★",
+    hostDisconnectDeadline
+);
+
+// ★ 通信復帰後のREADY待機状態
+resumePending = true;
+
+// ★ 通信停止状態をFirestoreへ通知
+updateDoc(roomRef,{
+    resumePauseActive:true
+}).then(()=>{
+    console.log(
+        "通信停止状態を共有しました"
+    );
+}).catch(e=>{
+    console.error(
+        "通信停止状態の共有失敗",
+        e
+    );
+});
+
+// ★ ターンタイマーを一時停止
+clearInterval(turnTimer);
+turnTimer = null;
+
+console.log(
+    "通信警告：ターンタイマー停止",
+    turnTimeLeft
+);
+
+console.log(
+    "★ 通信切断15秒検知 ★",
+    elapsed
+);
+
+            console.log(
+                "★ 通信切断15秒検知 ★",
+                elapsed
+            );
+
+    // ★ 15秒通信警告表示
+document.getElementById(
+    "orderLabel"
+).innerText =
+"⚠ CONNECTION WARNING";
+
+document.getElementById(
+    "orderLabel"
+).style.color = "#ff4444";
+        }
+// ★ 最後のHeartbeatから45秒経過を検知
+if(
+    connectionWarningTime !== null &&
+    !connectionGraceExpired &&
+    elapsed >= 50000
+){
+   connectionGraceExpired = true;
+
+// ★ 通信切断の時間差調査
+console.log(
+    "★ 45秒判定時間調査 ★",
+    "現在時刻=", Date.now(),
+    "最終Heartbeat=", latestEnemyHeartbeat,
+    "経過秒数=", elapsed / 1000,
+    "警告開始=", connectionWarningTime
+);
+
+// ★ Heartbeatが停止した相手を特定
+const disconnectedPlayer =
+    isHost ? "GUEST" : "HOST";
+
+console.log(
+    "★ 通信停止プレイヤー ★",
+    disconnectedPlayer
+);
+
+// ★ 切断プレイヤーを記録
+// HOST自身がオンラインの場合のみ実行
+
+console.log(
+    "★ 切断記録条件確認 ★",
+    "isHost=", isHost,
+    "online=", navigator.onLine,
+    "gameEnded=", gameEnded
+);
+
+if(
+    navigator.onLine &&
+    !gameEnded &&
+    !localConnectionInterrupted
+){
+
+runTransaction(db, async (transaction) => {
+
+    const snap = await transaction.get(roomRef);
+
+    if(!snap.exists()){
+        return "NO_ROOM";
+    }
+
+    const data = snap.data();
+
+    // すでに勝敗が決まっている場合は変更しない
+    if(data.winner || data.disconnectLossConfirmed){
+        return "SKIPPED";
+    }
+
+   // ★ 切断プレイヤーの敗北を確定
+transaction.update(roomRef,{
+    disconnectLoser:disconnectedPlayer,
+    disconnectLossTime:Date.now(),
+    disconnectLossConfirmed:true,
+    winner:isHost ? "HOST" : "GUEST",
+    winReason:"DISCONNECT"
+});
+
+    return "RECORDED";
+
+}).then(result=>{
+
+    if(result === "RECORDED"){
+        console.log(
+            "★ 切断プレイヤー記録成功 ★",
+            disconnectedPlayer
+        );
+    }else{
+        console.log(
+            "★ 切断記録スキップ ★",
+            result
+        );
+    }
+
+}).catch(e=>{
+    console.error(
+        "切断プレイヤー記録失敗",
+        e
+    );
+});
+}
+
+console.log(
+    "★ 通信復帰猶予45秒終了 ★"
+);
+
+    // ★ 敗北判定処理の実行準備
+    console.log(
+        "★ 通信切断による敗北判定待ち ★"
+    );
+}
+    },1000);
+}
+
+function startHeartbeat(){
+
+    clearInterval(heartbeatTimer);
+
+    heartbeatTimer = setInterval(async ()=>{
+
+        if(!roomRef) return;
+
+        try{
+
+            await updateDoc(roomRef,{
+                [isHost
+                    ? "hostHeartbeat"
+                    : "guestHeartbeat"
+                ]: Date.now()
+            });
+
+        }catch(e){
+
+            console.log(
+                "Heartbeat Error",
+                e
+            );
+
+        }
+
+    },5000);
+
+}
+
+function closeHelp(){
+
+    document.getElementById("overlay").style.display="none";
+    document.getElementById("helpPopup").style.display="none";
+
+}
+
+document.getElementById(
+"yesBtn"
+).onclick = async function(){
+
+console.log(
+"YES CLICK",
+new Date().getTime()
+);
+
+console.log("YES押下");
+
+this.innerText = "✓ YES";
+this.disabled = true;
+
+if(isHost){
+
+    console.log("HOST送信開始");
+
+    await updateDoc(roomRef,{
+        hostRematch:true
+    });
+
+    console.log("HOST送信成功");
+
+}else{
+
+    console.log("GUEST送信開始");
+
+    await updateDoc(roomRef,{
+        guestRematch:true
+    });
+
+    console.log("GUEST送信成功");
+
+}
+
+};
+
+document.getElementById(
+"noBtn"
+).onclick = async function(){
+
+    if(isHost){
+
+        await updateDoc(roomRef,{
+            hostNo:true
+        });
+
+    }else{
+
+        await updateDoc(roomRef,{
+            guestNo:true
+        });
+
+    }
+
+};
+
+hideAll();
+
+document.getElementById(
+    "titleScreen"
+).style.display = "block";
+
+</script>
+
+</body>
+</html>
