@@ -1284,33 +1284,12 @@ async function enableQuickNotification(){
         console.log(
             "★ PUSH登録成功 ★",
             subscription.toJSON()
-        );
-
+        );    
+ 
         alert("Push通知の登録に成功しました！");
-
     }catch(error){
         console.error("PUSH登録エラー", error);
         alert("PUSH登録失敗：" + error.message);
-    }
-}
-
-    if(!("Notification" in window)){
-        alert("このブラウザは通知に対応していません");
-        return;
-    }
-
-    try{
-        const permission =
-            await Notification.requestPermission();
-
-        if(permission === "granted"){
-            alert("通知が有効になりました！");
-        }else{
-            alert("通知が許可されませんでした");
-        }
-
-    }catch(error){
-        console.error("通知許可エラー", error);
     }
 }
 
