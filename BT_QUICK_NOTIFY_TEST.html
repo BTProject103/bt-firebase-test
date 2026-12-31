@@ -1255,7 +1255,44 @@ document.getElementById("privateScreen").style.display="block";
 }
 
 // ★ QUICK MATCH 通知許可
+
 async function enableQuickNotification(){
+
+    if(!("Notification" in window)){
+        alert("通知に対応していません");
+        return;
+    }
+
+    try{
+        const permission =
+            await Notification.requestPermission();
+
+        if(permission !== "granted"){
+            alert("通知が許可されませんでした");
+            return;
+        }
+
+        const registration =
+            await navigator.serviceWorker.ready;
+
+        const subscription =
+            await registration.pushManager.subscribe({
+                userVisibleOnly: true,
+                applicationServerKey: "BIgocEP8r77aHcrsyRHEAoLSk72YOpGwiAzcRXJ2SUTi-1_eBpkYsRHI7yglvbJdZghiHHPJ4OwBx5EWj0nOENU"
+            });
+
+        console.log(
+            "★ PUSH登録成功 ★",
+            subscription.toJSON()
+        );
+
+        alert("Push通知の登録に成功しました！");
+
+    }catch(error){
+        console.error("PUSH登録エラー", error);
+        alert("PUSH登録失敗：" + error.message);
+    }
+}
 
     if(!("Notification" in window)){
         alert("このブラウザは通知に対応していません");
